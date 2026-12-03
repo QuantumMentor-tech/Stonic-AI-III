@@ -1,0 +1,10 @@
+{
+  "name": "Gemini Live Multimodal Lab",
+  "description": "A comprehensive testing and demonstration platform for the Gemini 3.1 Flash Live API, featuring real-time voice, video, screen sharing, and tool integration.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "display-capture",
+    "geolocation"
+  ]
+}
