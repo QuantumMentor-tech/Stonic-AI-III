@@ -174,6 +174,10 @@ function registerSkillsHandlers() {
         return { error: `Skill "${skillName}" not found` };
       }
 
+      if (!skillMeta.enabled) {
+        return { error: `Skill "${skillName}" is disabled. Enable it in the Skills panel to use it.` };
+      }
+
       const content = fs.readFileSync(skillMeta.filePath, 'utf8');
       const parsed = parseSkillMd(content, skillMeta.filePath);
       if (parsed) {

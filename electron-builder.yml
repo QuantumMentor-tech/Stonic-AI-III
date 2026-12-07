@@ -39,3 +39,6 @@ extraResources:
   - from: browsers
     to: browsers
     filter: "**/*"
+  - from: electron/skills/core
+    to: skills/core
+    filter: "**/*"
