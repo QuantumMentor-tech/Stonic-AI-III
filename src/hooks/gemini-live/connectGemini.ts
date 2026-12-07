@@ -27,10 +27,11 @@ import {
 import { VoiceSessionBootstrapState } from '../../types/gemini-live';
 import { classifyLiveError, redactSensitiveKeys } from '../../lib/live-error-classifier';
 import { buildSoulPrompt } from '../../services/soul/buildSoulPrompt';
+import { loadActiveCompanion } from '../../services/soul/loadActiveCompanion';
+import { geminiVoiceProvider } from '../../services/voice/voiceProvider';
 
 const VOICE_BOOTSTRAP_AUDIO_GUARD_MS = 700;
 const SAFE_SETUP_RETRY_DELAY_MS = 900;
-const ALLOWED_GEMINI_VOICE_NAMES = new Set(['Charon', 'Aoede']);
 
 function extractModalityTokens(details: any) {
     const result = { audio: 0, text: 0 };
@@ -74,9 +75,10 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     const voiceAssistantMode = 'unified' as const;
     const safeSetupMode = liveSetupFallbackAttemptedRef.current;
     const storedVoiceName = String(localStorage.getItem('GEMINI_VOICE_NAME') || 'Charon').trim();
+    const activeCompanion = await loadActiveCompanion(electronAPI, 'voice');
     const resolvedVoiceName = safeSetupMode
         ? 'Charon'
-        : (ALLOWED_GEMINI_VOICE_NAMES.has(storedVoiceName) ? storedVoiceName : 'Charon');
+        : geminiVoiceProvider.resolveVoiceName(activeCompanion.persona?.voice, storedVoiceName);
 
     managedCostRemainingUsdRef.current = null;
     estimatedSessionCostUsdRef.current = 0;
@@ -181,10 +183,12 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     let soulBlock = '';
     try {
         const soulRes = await electronAPI.invoke('read-soul');
-        if (soulRes?.raw) {
-            soulBlock = buildSoulPrompt(soulRes.raw, 'voice');
+        if (soulRes?.raw || activeCompanion.block) {
+            soulBlock = buildSoulPrompt(soulRes?.raw, 'voice', activeCompanion.block);
         }
     } catch { /* Soul is optional — fallback to default behavior */ }
+
+    const isGemini25Live = activeLiveModel.includes('2.5');
 
     const config: any = {
         responseModalities: [Modality.AUDIO],
@@ -228,6 +232,12 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
         };
         config.outputAudioTranscription = {};
         config.inputAudioTranscription = {};
+        if (isGemini25Live && activeCompanion.settings.affectiveDialog) {
+            config.enableAffectiveDialog = true;
+        }
+        if (isGemini25Live) {
+            config.proactivity = { proactiveAudio: activeCompanion.settings.proactiveAudio };
+        }
     } else {
         addLog('warning', 'Live setup compatibility mode active. Optional setup fields temporarily reduced.');
     }

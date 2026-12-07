@@ -7,6 +7,7 @@ import { stripInternalToolFields } from '../ai-tools/guardrails';
 import { Message, MessageStep, MessageStepType, ToolTrace } from '../types';
 import { pruneHistoryByTokens } from '../lib/token-utils';
 import { buildSoulPrompt } from '../services/soul/buildSoulPrompt';
+import { isNormalModeCommand, loadActiveCompanion } from '../services/soul/loadActiveCompanion';
 
 // Modular sub-modules
 import { SupportedChatProvider, UseTextAgentProps } from './text-agent/types';
@@ -157,11 +158,21 @@ export const useTextAgent = ({
                 }
             } catch (e) { /* bootstrap files are optional — don't block AI */ }
 
+            if (isNormalModeCommand(messageText)) {
+                try {
+                    await electronAPI.invoke('companion-set-active', null);
+                    window.dispatchEvent(new CustomEvent('cortexa-companion-updated'));
+                } catch { /* ignore */ }
+            }
+
             let soulBlock = '';
             try {
-                const soulRes = await electronAPI.invoke('read-soul');
-                if (soulRes?.raw) {
-                    soulBlock = buildSoulPrompt(soulRes.raw, 'text');
+                const [soulRes, activeCompanion] = await Promise.all([
+                    electronAPI.invoke('read-soul'),
+                    loadActiveCompanion(electronAPI, 'text'),
+                ]);
+                if (soulRes?.raw || activeCompanion.block) {
+                    soulBlock = buildSoulPrompt(soulRes?.raw, 'text', activeCompanion.block);
                 }
             } catch (e) { /* Soul is optional */ }
 

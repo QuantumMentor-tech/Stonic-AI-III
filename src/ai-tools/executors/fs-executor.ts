@@ -12,6 +12,15 @@ import { DIRECT_VOICE_MAX_OUTPUT_CHARS } from '../guardrails';
 
 const MAX_OUTPUT_CHARS = 200_000;
 
+function isProtectedSoulOrCompanionPath(targetPath: string): boolean {
+  const normalized = String(targetPath || '').replace(/\//g, '\\').toLowerCase();
+  return (
+    normalized.includes('\\.cortexa\\soul.md') ||
+    normalized.includes('\\.cortexa\\personas') ||
+    normalized.includes('\\.cortexa\\companion-settings.json')
+  );
+}
+
 export const fsExecutor: SkillExecutor = {
   execute: async (toolName: string, args: any, context: ToolExecutionContext): Promise<ToolExecutionResult> => {
     const { electronAPI, addLog } = context;
@@ -25,6 +34,12 @@ export const fsExecutor: SkillExecutor = {
 
         if (!path || typeof path !== 'string') {
           return { success: false, error: 'Path is required and must be a string.' };
+        }
+        if (isProtectedSoulOrCompanionPath(path)) {
+          return {
+            success: false,
+            error: 'Protected Soul/Companion configuration files cannot be modified silently by AI tools. Ask the user with ask_user or let them edit in the Soul & Companions panel.',
+          };
         }
 
         addLog('tool', `fs_read`, { path });
@@ -109,6 +124,12 @@ export const fsExecutor: SkillExecutor = {
         if (!path || typeof path !== 'string') {
           return { success: false, error: 'Path is required and must be a string.' };
         }
+        if (isProtectedSoulOrCompanionPath(path)) {
+          return {
+            success: false,
+            error: 'Protected Soul/Companion configuration files cannot be modified silently by AI tools. Ask the user with ask_user or let them edit in the Soul & Companions panel.',
+          };
+        }
 
         addLog('tool', `fs_write`, { path, isDirectory: !!isDirectory });
 
@@ -158,6 +179,12 @@ export const fsExecutor: SkillExecutor = {
 
         if (!path || typeof path !== 'string') {
           return { success: false, error: 'Path is required.' };
+        }
+        if (isProtectedSoulOrCompanionPath(path)) {
+          return {
+            success: false,
+            error: 'Protected Soul/Companion configuration files cannot be modified silently by AI tools. Ask the user with ask_user or let them edit in the Soul & Companions panel.',
+          };
         }
         if (!old_text || typeof old_text !== 'string') {
           return { success: false, error: 'old_text is required.' };

@@ -23,6 +23,7 @@ import {
   SoulTraits,
 } from '../services/soul/buildSoulPrompt';
 import { countTokens } from '../lib/token-utils';
+import CompanionsTab from './soul/CompanionsTab';
 
 interface SoulManagerProps {
   isOpen: boolean;
@@ -30,7 +31,7 @@ interface SoulManagerProps {
   isVoiceConnected?: boolean;
 }
 
-type SoulTab = 'identity' | 'personality' | 'boundaries' | 'advanced';
+type SoulTab = 'identity' | 'personality' | 'boundaries' | 'advanced' | 'companions';
 
 const TRAIT_META: Array<{ key: keyof SoulTraits; label: string; low: string; high: string }> = [
   { key: 'formality', label: 'Formality', low: 'Casual', high: 'Formal' },
@@ -309,6 +310,7 @@ const SoulManager: React.FC<SoulManagerProps> = ({ isOpen, onClose, isVoiceConne
               { id: 'personality', label: 'Personality' },
               { id: 'boundaries', label: 'Values & Boundaries' },
               { id: 'advanced', label: 'Advanced' },
+              { id: 'companions', label: 'Companions' },
             ] as const).map((tab) => (
               <button
                 key={tab.id}
@@ -574,11 +576,16 @@ const SoulManager: React.FC<SoulManagerProps> = ({ isOpen, onClose, isVoiceConne
                   />
                 </label>
               )}
+
+              {activeTab === 'companions' && (
+                <CompanionsTab isVoiceConnected={isVoiceConnected} />
+              )}
             </>
           )}
         </div>
 
         {/* Footer */}
+        {activeTab !== 'companions' && (
         <div className="flex items-center justify-between px-6 py-4 border-t border-white/8 bg-white/[0.01] shrink-0">
           <p className="text-[10px] text-white/35">
             {isOverLimit ? 'Exceeds 8 KB limit — trim content before saving.' : 'Stored locally in .cortexa/SOUL.md'}
@@ -603,6 +610,7 @@ const SoulManager: React.FC<SoulManagerProps> = ({ isOpen, onClose, isVoiceConne
             </button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

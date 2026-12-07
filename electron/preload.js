@@ -8,6 +8,17 @@ const SOUL_CHANNELS = new Set([
     'import-soul',
 ]);
 
+const COMPANION_CHANNELS = new Set([
+    'companion-list',
+    'companion-get-settings',
+    'companion-save-settings',
+    'companion-save-persona',
+    'companion-delete-persona',
+    'companion-set-active',
+    'companion-export',
+    'companion-delete-all',
+]);
+
 contextBridge.exposeInMainWorld('electronAPI', {
     // ... existing apis ...
     onUpdateLog: (callback) => ipcRenderer.on('update-log', (_event, value) => callback(value)),
@@ -20,6 +31,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
         }
         if (channel.endsWith('-soul') && !SOUL_CHANNELS.has(channel)) {
             return Promise.reject(new Error(`Unauthorized Soul IPC channel: ${channel}`));
+        }
+        if (channel.startsWith('companion-') && !COMPANION_CHANNELS.has(channel)) {
+            return Promise.reject(new Error(`Unauthorized Companion IPC channel: ${channel}`));
         }
         return ipcRenderer.invoke(channel, ...args);
     },

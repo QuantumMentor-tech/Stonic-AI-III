@@ -17,6 +17,7 @@ import {
   fetchAvailableGeminiModels,
   validateOrMigrateModelSelection,
 } from '../../lib/gemini-models-service';
+import { GEMINI_PREBUILT_VOICES } from '../../services/voice/voiceProvider';
 
 export type SettingsSection = 'api' | 'microphone' | 'guide';
 
@@ -52,6 +53,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const [modelsNotice, setModelsNotice] = useState<string | null>(null);
   // Voice mode is now always 'unified' — no state needed
   const [geminiVoice, setGeminiVoice] = useState('Charon');
+  const [affectiveDialog, setAffectiveDialog] = useState(false);
+  const [proactiveAudio, setProactiveAudio] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -115,6 +118,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     setMainAssistantModel(localStorage.getItem(MAIN_ASSISTANT_STORAGE_KEY) || MAIN_ASSISTANT_MODEL_ID);
     setChildAgentModel(localStorage.getItem(CHILD_AGENT_STORAGE_KEY) || CHILD_AGENT_MODEL_ID);
     setGeminiVoice(localStorage.getItem('GEMINI_VOICE_NAME') || 'Charon');
+    electronAPI.invoke('companion-get-settings').then((res: any) => {
+      if (res?.settings) {
+        setAffectiveDialog(Boolean(res.settings.affectiveDialog));
+        setProactiveAudio(res.settings.proactiveAudio !== undefined ? Boolean(res.settings.proactiveAudio) : true);
+      }
+    }).catch(() => {});
   }, [electronAPI, isOpen]);
 
   const saveSettings = async () => {
@@ -126,6 +135,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       const results = await Promise.all([
         electronAPI.invoke('save-gemini-token', geminiKey),
         electronAPI.invoke('save-voice-assistant-mode', 'unified'),
+        electronAPI.invoke('companion-save-settings', {
+          affectiveDialog,
+          proactiveAudio,
+        }).then((r: any) => Boolean(r?.success)),
       ]);
 
       localStorage.setItem(MAIN_ASSISTANT_STORAGE_KEY, mainAssistantModel);
@@ -276,18 +289,47 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </section>
 
                 <section className="space-y-4 pt-4 border-t border-white/5">
-                  <h3 className="text-sm font-medium text-white">Voice Selection</h3>
+                  <h3 className="text-sm font-medium text-white">Voice Selection &amp; Live Audio</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <ModelSlotCard
-                      title="AI Persona Voice"
-                      description="Select the voice persona for the live Gemini assistant."
+                      title="Default AI Voice"
+                      description="Default prebuilt Gemini HD voice when no Companion persona overrides it."
                       value={geminiVoice}
                       onChange={setGeminiVoice}
-                      options={[
-                        { id: 'Charon', name: 'Male', description: '' },
-                        { id: 'Aoede', name: 'Female', description: '' },
-                      ]}
+                      options={GEMINI_PREBUILT_VOICES.map((v) => ({
+                        id: v.id,
+                        name: `${v.id} (${v.tone}, ${v.presentation})`,
+                        description: '',
+                      }))}
                     />
+                    <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-medium text-white">Proactive Audio</div>
+                          <div className="text-[11px] text-white/50">Permanently enabled on Gemini 3.8 Live; configurable on 2.5 Live.</div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={proactiveAudio}
+                          onChange={(e) => setProactiveAudio(e.target.checked)}
+                          aria-label="Proactive Audio"
+                          className="h-4 w-4 accent-cyan-400"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/5">
+                        <div>
+                          <div className="text-xs font-medium text-white">Affective Dialog</div>
+                          <div className="text-[11px] text-white/50">Gemini 2.5 Live only (automatically omitted on Gemini 3.8 Live).</div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={affectiveDialog}
+                          onChange={(e) => setAffectiveDialog(e.target.checked)}
+                          aria-label="Affective Dialog"
+                          className="h-4 w-4 accent-cyan-400"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </section>
 
