@@ -6,6 +6,11 @@ release
 .env.*
 dist_electron/
 build/
+.electron-staging/
+.cleanup-quarantine/.electron-staging/
+.wwebjs_cache/
+__pycache__/
+*.pyc
 *.tmp
 *.log
 Cortexa_dsktp.zip
