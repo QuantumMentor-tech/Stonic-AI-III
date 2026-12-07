@@ -17,8 +17,11 @@ const bootstrapHelpers = require('./main/bootstrap/stonic-bootstrap');
 const { migrateLegacyData } = require('./main/bootstrap/migrate-legacy-data');
 const { registerDomainHandlers } = require('./main/ipc');
 
-// Ensure consistent userData path (AppData/Roaming/Cortexa) in dev and production
+// Ensure consistent userData path (AppData/Roaming/Cortexa) and Windows AppUserModelId
 app.setName('Cortexa');
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.stonic.dsktp');
+}
 
 let wakeWordProcess = null;
 
@@ -307,7 +310,7 @@ const getMemoryPath = () => path.join(app.getPath('userData'), 'memories.json');
 const getUserProfilePath = () => path.join(app.getPath('userData'), 'user_profile.json');
 const getDashboardSettingsPath = () => path.join(app.getPath('userData'), 'dashboard_settings.json');
 const getFolderConfigPath = () => path.join(app.getPath('userData'), 'imported_folders.json');
-const getVaultPath = () => path.join(app.getPath('documents'), 'Stonic_Vault');
+const getVaultPath = () => path.join(app.getPath('documents'), 'Cortexa_Vault');
 const getHistoryPath = () => path.join(app.getPath('userData'), 'history.json');
 const getHistorySettingsPath = () => path.join(app.getPath('userData'), 'history_settings.json');
 const getContactsPath = () => path.join(app.getPath('userData'), 'contacts.json');
@@ -402,7 +405,7 @@ function registerHandlers() {
   });
 
   // ---------------------------------------
-  //  BOOTSTRAP FILE SYSTEM (.stonic/)
+  //  BOOTSTRAP FILE SYSTEM (.cortexa/)
   // ---------------------------------------
 
   // Read all bootstrap files for system prompt injection
@@ -625,27 +628,27 @@ function registerHandlers() {
     } catch (e) { return false; }
   });
 
-  const getMarkdownNotesPath = () => path.join(app.getPath('documents'), 'Stonic Data');
+  const getMarkdownNotesPath = () => path.join(app.getPath('documents'), 'Cortexa Data');
 
   ipcMain.handle('get-documents-path', async () => {
     return app.getPath('documents');
   });
 
   ipcMain.handle('get-notes-path', async () => {
-    const notesPath = path.join(app.getPath('documents'), 'Stonic Data');
+    const notesPath = path.join(app.getPath('documents'), 'Cortexa Data');
     if (!fs.existsSync(notesPath)) {
       fs.mkdirSync(notesPath, { recursive: true });
     }
     return notesPath;
   });
 
-  // Alias for AI/Frontend clarity - Returns Stonic Data folder path
+  // Alias for AI/Frontend clarity - Returns Cortexa Data folder path
   ipcMain.handle('get-stonic-data-path', async () => {
-    const stonicDataPath = path.join(app.getPath('documents'), 'Stonic Data');
-    if (!fs.existsSync(stonicDataPath)) {
-      fs.mkdirSync(stonicDataPath, { recursive: true });
+    const cortexaDataPath = path.join(app.getPath('documents'), 'Cortexa Data');
+    if (!fs.existsSync(cortexaDataPath)) {
+      fs.mkdirSync(cortexaDataPath, { recursive: true });
     }
-    return stonicDataPath;
+    return cortexaDataPath;
   });
 
 
@@ -657,7 +660,7 @@ function registerHandlers() {
       const notesDir = getMarkdownNotesPath();
       if (!fs.existsSync(notesDir)) {
         fs.mkdirSync(notesDir, { recursive: true });
-        console.log('IPC: Re-created Stonic Data:', notesDir);
+        console.log('IPC: Re-created Cortexa Data:', notesDir);
       }
 
       return { notesDir };

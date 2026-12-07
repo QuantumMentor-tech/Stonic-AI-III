@@ -4,7 +4,7 @@ const path = require('path');
 
 function registerSkillsHandlers() {
   const getCustomSkillsDir = () => {
-    const dir = path.join(app.getPath('documents'), 'Stonic Data', 'skills', 'custom');
+    const dir = path.join(app.getPath('documents'), 'Cortexa Data', 'skills', 'custom');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     return dir;
   };

@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 function getStonicBootstrapDir(app) {
-  return path.join(app.getPath('documents'), 'Stonic Data', '.stonic');
+  return path.join(app.getPath('documents'), 'Cortexa Data', '.cortexa');
 }
 
 function getStonicMemoryDir(app) {
@@ -11,10 +11,10 @@ function getStonicMemoryDir(app) {
 
 function ensureStonicDirectories(app) {
   try {
-    const notesPath = path.join(app.getPath('documents'), 'Stonic Data');
+    const notesPath = path.join(app.getPath('documents'), 'Cortexa Data');
     if (!fs.existsSync(notesPath)) {
       fs.mkdirSync(notesPath, { recursive: true });
-      console.log('Created Stonic Data directory:', notesPath);
+      console.log('Created Cortexa Data directory:', notesPath);
     }
 
     const stonicDir = getStonicBootstrapDir(app);
@@ -43,10 +43,10 @@ function ensureStonicDirectories(app) {
       console.log('[Bootstrap] Created default MEMORY.md');
     }
 
-    console.log('[Bootstrap] .stonic/ directory ready:', stonicDir);
+    console.log('[Bootstrap] .cortexa/ directory ready:', stonicDir);
     return notesPath;
   } catch (error) {
-    console.error('Failed to create Stonic directories:', error);
+    console.error('Failed to create Cortexa directories:', error);
     return null;
   }
 }

@@ -11,7 +11,7 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Professional 8-char key: STONIC-XXXX-XXXX
+// Professional 8-char key: CORTEXA-XXXX-XXXX
 function generateProKey() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const blocks = [];
@@ -22,7 +22,7 @@ function generateProKey() {
         }
         blocks.push(part);
     }
-    return `STONIC-${blocks.join('-')}`;
+    return `CORTEXA-${blocks.join('-')}`;
 }
 
 async function bulkGenerate(count) {

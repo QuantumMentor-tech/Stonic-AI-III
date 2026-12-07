@@ -71,7 +71,7 @@ class WhatsAppManager {
     }
 
     getSessionProfilePath() {
-        return path.join(this.sessionPath, 'session-stonic-desktop-client');
+        return path.join(this.sessionPath, 'session-cortexa-desktop-client');
     }
 
     clearSessionProfileLocks() {
@@ -103,7 +103,7 @@ class WhatsAppManager {
             "Get-CimInstance Win32_Process",
             "| Where-Object {",
             "    ($_.Name -in @('chrome.exe','msedge.exe')) -and",
-            "    ($_.CommandLine -like '*session-stonic-desktop-client*')",
+            "    ($_.CommandLine -like '*session-cortexa-desktop-client*')",
             "}",
             "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
         ].join(' ');
@@ -316,7 +316,7 @@ class WhatsAppManager {
 
         this.client = new Client({
             authStrategy: new LocalAuth({
-                clientId: 'stonic-desktop-client',
+                clientId: 'cortexa-desktop-client',
                 dataPath: this.sessionPath
             }),
             authTimeoutMs: 120000,

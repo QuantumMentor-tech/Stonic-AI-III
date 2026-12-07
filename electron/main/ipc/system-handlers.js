@@ -56,8 +56,8 @@ function registerSystemHandlers() {
       const response = await axios.get('https://openrouter.ai/api/v1/models', {
         headers: {
           Authorization: `Bearer ${apiKey}`,
-          'HTTP-Referer': 'https://stonic.ai',
-          'X-Title': 'Stonic AI',
+          'HTTP-Referer': 'https://cortexa.ai',
+          'X-Title': 'Cortexa',
         },
       });
 
@@ -76,18 +76,18 @@ function registerSystemHandlers() {
         console.warn(`[FS-OP] WARNING: AI used literal template variable "${targetPath}". Fixing...`);
         resolvedPath = targetPath.replace(/\$\{?resolvedNotesPath\}?[\\/]?/g, '');
         if (!resolvedPath || resolvedPath === targetPath) {
-          resolvedPath = app.getPath('documents') + path.sep + 'Stonic Data';
+          resolvedPath = app.getPath('documents') + path.sep + 'Cortexa Data';
         } else {
-          resolvedPath = path.join(app.getPath('documents'), 'Stonic Data', resolvedPath);
+          resolvedPath = path.join(app.getPath('documents'), 'Cortexa Data', resolvedPath);
         }
         console.log(`[FS-OP] Fixed literal variable: ${targetPath} -> ${resolvedPath}`);
       } else if (targetPath && !path.isAbsolute(targetPath)) {
         if (targetPath.startsWith('Documents\\') || targetPath.startsWith('Documents/')) {
           resolvedPath = path.join(app.getPath('documents'), targetPath.substring('Documents\\'.length));
-        } else if (targetPath.startsWith('Stonic Data\\') || targetPath.startsWith('Stonic Data/')) {
-          resolvedPath = path.join(app.getPath('documents'), targetPath);
+        } else if (targetPath.startsWith('Cortexa Data\\') || targetPath.startsWith('Cortexa Data/') || targetPath.startsWith('Stonic Data\\') || targetPath.startsWith('Stonic Data/')) {
+          resolvedPath = path.join(app.getPath('documents'), targetPath.replace(/^Stonic Data/, 'Cortexa Data'));
         } else {
-          resolvedPath = path.join(app.getPath('documents'), 'Stonic Data', targetPath);
+          resolvedPath = path.join(app.getPath('documents'), 'Cortexa Data', targetPath);
         }
         console.log(`[FS-OP] Resolved relative path: ${targetPath} -> ${resolvedPath}`);
       }
@@ -98,18 +98,18 @@ function registerSystemHandlers() {
           console.warn(`[FS-OP] WARNING: AI used literal template variable in dest "${dest}". Fixing...`);
           resolvedDest = dest.replace(/\$\{?resolvedNotesPath\}?[\\/]?/g, '');
           if (!resolvedDest || resolvedDest === dest) {
-            resolvedDest = app.getPath('documents') + path.sep + 'Stonic Data';
+            resolvedDest = app.getPath('documents') + path.sep + 'Cortexa Data';
           } else {
-            resolvedDest = path.join(app.getPath('documents'), 'Stonic Data', resolvedDest);
+            resolvedDest = path.join(app.getPath('documents'), 'Cortexa Data', resolvedDest);
           }
           console.log(`[FS-OP] Fixed literal variable in dest: ${dest} -> ${resolvedDest}`);
         } else if (!path.isAbsolute(dest)) {
           if (dest.startsWith('Documents\\') || dest.startsWith('Documents/')) {
             resolvedDest = path.join(app.getPath('documents'), dest.substring('Documents\\'.length));
-          } else if (dest.startsWith('Stonic Data\\') || dest.startsWith('Stonic Data/')) {
-            resolvedDest = path.join(app.getPath('documents'), dest);
+          } else if (dest.startsWith('Cortexa Data\\') || dest.startsWith('Cortexa Data/') || dest.startsWith('Stonic Data\\') || dest.startsWith('Stonic Data/')) {
+            resolvedDest = path.join(app.getPath('documents'), dest.replace(/^Stonic Data/, 'Cortexa Data'));
           } else {
-            resolvedDest = path.join(app.getPath('documents'), 'Stonic Data', dest);
+            resolvedDest = path.join(app.getPath('documents'), 'Cortexa Data', dest);
           }
         }
       }
@@ -266,7 +266,7 @@ function registerSystemHandlers() {
       const MAX_DEPTH = 5;
       const MAX_FILE_SIZE = 5 * 1024 * 1024;
       const results = [];
-      const basePath = searchPath || path.join(app.getPath('documents'), 'Stonic Data');
+      const basePath = searchPath || path.join(app.getPath('documents'), 'Cortexa Data');
 
       if (!fs.existsSync(basePath)) {
         return { success: false, error: `Path does not exist: ${basePath}` };

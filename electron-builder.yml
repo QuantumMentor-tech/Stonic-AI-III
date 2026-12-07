@@ -1,5 +1,5 @@
 appId: com.stonic.dsktp
-productName: Stonic AI
+productName: Cortexa
 directories:
   output: dist_electron
   buildResources: public
@@ -21,7 +21,7 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  shortcutName: Stonic AI
+  shortcutName: Cortexa
   artifactName: ${productName}-Setup-${version}.${ext}
 extraMetadata:
   main: electron/main.js

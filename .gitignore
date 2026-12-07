@@ -8,7 +8,7 @@ dist_electron/
 build/
 *.tmp
 *.log
-Stonic_dsktp.zip
+Cortexa_dsktp.zip
 browser-ai-terminal/browser-data/
 bin/*.exe
 voice-ai-test/temp_*.wav

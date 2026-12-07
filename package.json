@@ -1,7 +1,7 @@
 {
-  "name": "stonic_dsktp",
+  "name": "cortexa",
   "version": "1.0.17",
-  "description": "Stonic AI - Your advanced desktop assistant.",
+  "description": "Cortexa - Your advanced desktop assistant.",
   "author": "Usman",
   "main": "electron/main.js",
   "scripts": {
