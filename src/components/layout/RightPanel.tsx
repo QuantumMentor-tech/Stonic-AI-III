@@ -1,5 +1,7 @@
 import React from 'react';
 import SidebarRight from '../modules/SidebarRight';
+import { LiveStatusBanner } from '../modules/LiveStatusBanner';
+import { ClassifiedLiveError } from '../../lib/live-error-classifier';
 import { Chat, ConnectionStatus } from '../../types';
 
 interface RightPanelProps {
@@ -59,6 +61,15 @@ interface RightPanelProps {
     currentUser: { email: string; mode: string; plan: string; status: string; subscription_end?: string } | null;
     onManageSubscription: () => void;
     onLogout: () => void;
+    lastConnectionError?: ClassifiedLiveError | null;
+    micStatus?: 'ready' | 'missing' | 'denied';
+    micNotice?: string | null;
+    audioInputDevices?: Array<{ deviceId: string; label: string }>;
+    selectedMicId?: string;
+    onSelectMic?: (deviceId: string) => void;
+    onRefreshMics?: () => void;
+    onRetryConnect?: () => void;
+    onOpenSettings?: () => void;
 }
 
 const RightPanel: React.FC<RightPanelProps> = ({
@@ -112,7 +123,16 @@ const RightPanel: React.FC<RightPanelProps> = ({
     liveCompressionTargetTokens,
     currentUser,
     onManageSubscription,
-    onLogout
+    onLogout,
+    lastConnectionError = null,
+    micStatus = 'ready',
+    micNotice = null,
+    audioInputDevices = [],
+    selectedMicId = '',
+    onSelectMic = () => {},
+    onRefreshMics = () => {},
+    onRetryConnect = () => {},
+    onOpenSettings = () => {},
 }) => {
     // User requested Voice Assistant messages and actions to be shown in Chat UI again
     // However, some internal system messages (like delegation logs) might be explicitly marked as hidden.
@@ -123,6 +143,17 @@ const RightPanel: React.FC<RightPanelProps> = ({
             style={{ width: currentRightWidth }}
             className="hidden md:flex relative flex-col transition-all duration-100 bg-transparent min-w-[200px] max-w-[510px] shrink-0"
         >
+            <LiveStatusBanner
+                lastConnectionError={lastConnectionError}
+                micStatus={micStatus}
+                micNotice={micNotice}
+                audioInputDevices={audioInputDevices}
+                selectedMicId={selectedMicId}
+                onSelectMic={onSelectMic}
+                onRefreshMics={onRefreshMics}
+                onRetryConnect={onRetryConnect}
+                onOpenSettings={onOpenSettings}
+            />
             <SidebarRight
                 currentWidth={currentRightWidth}
                 isResizing={isResizingRight}

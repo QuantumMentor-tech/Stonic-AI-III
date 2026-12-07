@@ -19,7 +19,7 @@ export const ENABLE_LEGACY_HISTORY_SYNC = false;
 export const MAX_RECONNECT_ATTEMPTS = 5;
 export const RECONNECT_DELAY_MS = 3000;
 
-export const GEMINI_LIVE_MODEL = 'gemini-3.1-flash-live-preview';
+export const GEMINI_LIVE_MODEL = 'gemini-3.8-live';
 
 // Compression thresholds tuned for a 32k Live context window.
 export const GEMINI_COMPRESSION_TRIGGER_TOKENS = '24576';

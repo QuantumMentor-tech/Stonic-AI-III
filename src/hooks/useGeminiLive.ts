@@ -22,6 +22,12 @@ import {
 } from './gemini-live/constants';
 import { buildVoiceBootstrapTurns } from './gemini-live/utils';
 import { connectGemini } from './gemini-live/connectGemini';
+import {
+  ClassifiedLiveError,
+  classifyLiveError,
+  getExponentialBackoffMs,
+  redactSensitiveKeys,
+} from '../lib/live-error-classifier';
 
 // Safely access electronAPI from window
 const electronAPI = (window as any).electronAPI;
@@ -155,7 +161,43 @@ export const useGeminiLive = ({
   const notifiedTerminalRunIdsRef = useRef<Set<string>>(new Set());
   const pendingDelegationCompletionsRef = useRef<Map<string, PendingDelegationCompletion>>(new Map());
   const [isMicMuted, setIsMicMuted] = useState(false);
+  const [micStatus, setMicStatus] = useState<'ready' | 'missing' | 'denied'>('ready');
+  const [micNotice, setMicNotice] = useState<string | null>(null);
+  const [audioInputDevices, setAudioInputDevices] = useState<Array<{ deviceId: string; label: string }>>([]);
+  const [selectedMicId, setSelectedMicIdState] = useState<string>(() => localStorage.getItem('cortexa_selected_mic_id') || '');
+  const selectedMicIdRef = useRef(selectedMicId);
+  const [lastConnectionError, setLastConnectionError] = useState<ClassifiedLiveError | null>(null);
   const lastAppliedThinkingEnabledRef = useRef<boolean | null>(null);
+
+  const setSelectedMicId = useCallback((deviceId: string) => {
+    setSelectedMicIdState(deviceId);
+    selectedMicIdRef.current = deviceId;
+    localStorage.setItem('cortexa_selected_mic_id', deviceId);
+  }, []);
+
+  const refreshAudioDevices = useCallback(async () => {
+    try {
+      if (!navigator.mediaDevices?.enumerateDevices) return [];
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const mics = devices
+        .filter((d) => d.kind === 'audioinput')
+        .map((d, idx) => ({
+          deviceId: d.deviceId,
+          label: d.label || `Microphone ${idx + 1}`,
+        }));
+      setAudioInputDevices(mics);
+      if (mics.length === 0) {
+        setMicStatus('missing');
+      }
+      return mics;
+    } catch {
+      return [];
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshAudioDevices();
+  }, [refreshAudioDevices]);
 
   // Cortexa Voice Request limit tracking
   const [voiceRequestsRemaining, setVoiceRequestsRemaining] = useState<number | null>(null);
@@ -834,6 +876,7 @@ export const useGeminiLive = ({
       isManualDisconnectRef.current = false;
       setStatus(ConnectionStatus.CONNECTING);
       setError(null);
+      setLastConnectionError(null);
 
       const ctx = {
         // State setters
@@ -851,7 +894,7 @@ export const useGeminiLive = ({
         isManualDisconnectRef, initialHistoryRef, messagesRef, memoriesRef, attachedFilesRef,
         mainAssistantModelRef, voiceAssistantModeRef, currentToolCallsInTurnRef, currentDelegationsInTurnRef,
         liveSessionReadyRef, liveSetupFallbackAttemptedRef, pendingLiveClientContentQueueRef,
-        voiceSessionBootstrapStateRef, sessionResumptionHandleRef,
+        voiceSessionBootstrapStateRef, sessionResumptionHandleRef, selectedMicIdRef,
         // Callbacks
         addLog, cleanup, connect, setVoiceSessionBootstrapState, setVoiceBootstrapMetrics,
         sendVoiceClientContent, handleAutoReconnect, sendOpenRouterChat, stopOpenRouterChat: stopOpenRouterChat || (() => {}), syncVoiceUsage,
@@ -859,6 +902,13 @@ export const useGeminiLive = ({
         userProfile, voiceRequestsRemaining, voiceAssistantMode,
         onSpeakingChanged, onVisualizingChanged, onImageGenerated, onDiagramGenerated,
         onMemoriesUpdated, onDashboardUpdated, onNotesUpdated, onTasksUpdated, onYouTubePlay,
+        onMicStatusChange: (nextStatus: 'ready' | 'missing' | 'denied', msg?: string) => {
+          setMicStatus(nextStatus);
+          setMicNotice(msg || null);
+        },
+        onClassifiedError: (classified: ClassifiedLiveError) => {
+          setLastConnectionError(classified);
+        },
         // Other
         electronAPI, status,
       };
@@ -866,14 +916,18 @@ export const useGeminiLive = ({
       await connectGemini(ctx, sessionID);
     } catch (err: any) {
       isConnectingRef.current = false;
-      console.error('Connection failed during setup:', err);
-      const errorMessage = err?.message || 'Failed to initialize session';
-      const isMissingCredential = /api key|login with google|no api key/i.test(errorMessage);
-      setError(errorMessage);
-      setStatus(isMissingCredential ? ConnectionStatus.DISCONNECTED : ConnectionStatus.ERROR);
+      const classified = classifyLiveError(err);
+      const safeMsg = redactSensitiveKeys(err?.message || classified.userMessage);
+      console.error('Connection failed during setup:', safeMsg);
+      addLog('error', `Voice setup failed (${classified.category}): ${classified.userMessage}`, {
+        detail: safeMsg,
+      });
+      setLastConnectionError(classified);
+      setError(classified.userMessage);
+      setStatus(classified.permanent ? ConnectionStatus.DISCONNECTED : ConnectionStatus.ERROR);
       cleanup();
-      if (!isMissingCredential) {
-        handleAutoReconnect();
+      if (!classified.permanent) {
+        handleAutoReconnect({ ...err, message: safeMsg, classified });
       }
     }
   };
@@ -881,17 +935,19 @@ export const useGeminiLive = ({
   connectRef.current = connect;
 
   const handleAutoReconnect = useCallback((reason?: any) => {
-    const errorMsg = reason?.message || reason?.reason || String(reason || '');
-    const isFatal = /credit|insufficient|quota|api key|invalid_model|balance|invalid argument|unsupported|bad request/i.test(errorMsg);
+    const classified: ClassifiedLiveError = reason?.classified || classifyLiveError(reason, reason?.code);
+    const errorMsg = redactSensitiveKeys(reason?.message || reason?.reason || classified.rawMessage || '');
 
-    console.warn(`[CORTEXA-VOICE] handleAutoReconnect | reason="${errorMsg || 'no reason'}" | isFatal=${isFatal} | attempts=${reconnectAttemptsRef.current}/3 | manualDisconnect=${isManualDisconnectRef.current}`);
+    console.warn(`[CORTEXA-VOICE] handleAutoReconnect | category=${classified.category} | permanent=${classified.permanent} | attempts=${reconnectAttemptsRef.current}/3 | manualDisconnect=${isManualDisconnectRef.current}`);
 
-    // Fatal errors — never reconnect
-    if (isFatal) {
-      console.error('[CORTEXA-VOICE] FATAL — no reconnect:', errorMsg);
-      addLog('error', `Fatal Error: ${errorMsg}. Reconnect paused.`);
+    // Permanent errors — never retry
+    if (classified.permanent) {
+      console.error('[CORTEXA-VOICE] PERMANENT ERROR — no retry:', classified.userMessage);
+      addLog('error', `${classified.userMessage} ${classified.actionHint}`);
       isManualDisconnectRef.current = true;
-      setError(errorMsg);
+      setLastConnectionError(classified);
+      setError(classified.userMessage);
+      setStatus(ConnectionStatus.DISCONNECTED);
       return;
     }
 
@@ -901,23 +957,33 @@ export const useGeminiLive = ({
       return;
     }
 
-    // Auto-reconnect: max 3 attempts per user session
+    // Auto-reconnect with exponential backoff: max 3 attempts per user session
     if (reconnectAttemptsRef.current < 3) {
       reconnectAttemptsRef.current += 1;
+      const delayMs = getExponentialBackoffMs(reconnectAttemptsRef.current);
       shouldSendContinueRef.current = true;
-      console.log(`[CORTEXA-VOICE] Auto-reconnecting... attempt ${reconnectAttemptsRef.current}/3`);
-      addLog('info', `Session interrupted. Auto-reconnecting (${reconnectAttemptsRef.current}/3)...`);
+      addLog('info', `Connection interrupted (${classified.userMessage}). Retrying in ${(delayMs / 1000).toFixed(1)}s (${reconnectAttemptsRef.current}/3)...`);
       setTimeout(() => {
         if (!isManualDisconnectRef.current) {
           connectRef.current?.();
         }
-      }, 1500);
+      }, delayMs);
     } else {
       console.warn('[CORTEXA-VOICE] Max reconnects (3/3) reached. Manual restart required.');
-      addLog('warning', 'Session reached max auto-reconnects (3/3). Please restart manually to continue.');
+      setLastConnectionError(classified);
+      addLog('warning', `Auto-reconnect stopped after 3/3 attempts (${classified.userMessage}). Click Retry or open Settings.`);
       isManualDisconnectRef.current = true;
+      setStatus(ConnectionStatus.ERROR);
     }
   }, [addLog]);
+
+  const retryConnect = useCallback(() => {
+    reconnectAttemptsRef.current = 0;
+    isManualDisconnectRef.current = false;
+    setLastConnectionError(null);
+    setError(null);
+    void connectRef.current?.();
+  }, []);
 
   useEffect(() => {
     return cleanup;
@@ -1116,6 +1182,14 @@ export const useGeminiLive = ({
     liveCompressionTargetTokens: Number(GEMINI_COMPRESSION_TARGET_TOKENS),
 
     sendOpenRouterChat,
+    lastConnectionError,
+    micStatus,
+    micNotice,
+    audioInputDevices,
+    selectedMicId,
+    setSelectedMicId,
+    refreshAudioDevices,
+    retryConnect,
     isMicMuted,
     toggleMic: useCallback(() => {
         if (micStreamRef.current) {

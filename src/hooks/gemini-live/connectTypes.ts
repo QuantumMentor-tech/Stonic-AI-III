@@ -6,6 +6,7 @@ import React from 'react';
 import { ConnectionStatus, Message } from '../../types';
 import { SystemLog, VoiceSessionBootstrapState } from '../../types/gemini-live';
 import { VoiceAssistantMode } from '../../config/voice-assistant-mode';
+import { ClassifiedLiveError } from '../../lib/live-error-classifier';
 
 export interface ConnectContext {
     // ── State Setters ────────────────────────────────────────────────────────
@@ -60,6 +61,7 @@ export interface ConnectContext {
     pendingLiveClientContentQueueRef: React.MutableRefObject<Array<{ payload: any; options?: any }>>;
     voiceSessionBootstrapStateRef: React.MutableRefObject<VoiceSessionBootstrapState>;
     sessionResumptionHandleRef: React.MutableRefObject<string | null>;
+    selectedMicIdRef?: React.MutableRefObject<string>;
 
     // ── Callbacks ────────────────────────────────────────────────────────────
     addLog: (type: SystemLog['type'], message: string, details?: any) => void;
@@ -92,6 +94,8 @@ export interface ConnectContext {
     onNotesUpdated?: (notes: any[]) => void;
     onTasksUpdated?: (tasks: any[]) => void;
     onYouTubePlay?: (videoId: string) => void;
+    onMicStatusChange?: (status: 'ready' | 'missing' | 'denied', message?: string) => void;
+    onClassifiedError?: (classified: ClassifiedLiveError) => void;
 
     // ── Other ────────────────────────────────────────────────────────────────
     electronAPI: any;

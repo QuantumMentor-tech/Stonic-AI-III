@@ -25,6 +25,7 @@ import {
     getVoiceAssistantTools,
 } from '../../config/voice-assistant-config';
 import { VoiceSessionBootstrapState } from '../../types/gemini-live';
+import { classifyLiveError, redactSensitiveKeys } from '../../lib/live-error-classifier';
 
 const VOICE_BOOTSTRAP_AUDIO_GUARD_MS = 700;
 const SAFE_SETUP_RETRY_DELAY_MS = 900;
@@ -59,12 +60,13 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
         isManualDisconnectRef,
         attachedFilesRef, mainAssistantModelRef, voiceAssistantModeRef, currentToolCallsInTurnRef, currentDelegationsInTurnRef,
         liveSessionReadyRef, liveSetupFallbackAttemptedRef, pendingLiveClientContentQueueRef,
-        voiceSessionBootstrapStateRef, sessionResumptionHandleRef,
+        voiceSessionBootstrapStateRef, sessionResumptionHandleRef, selectedMicIdRef,
         addLog, cleanup, connect, sendVoiceClientContent, handleAutoReconnect, syncVoiceUsage,
         setVoiceSessionBootstrapState, setVoiceBootstrapMetrics,
         userProfile,
         onSpeakingChanged, onVisualizingChanged, onImageGenerated, onDiagramGenerated,
         onMemoriesUpdated, onDashboardUpdated, onNotesUpdated, onTasksUpdated, onYouTubePlay,
+        onMicStatusChange, onClassifiedError,
         electronAPI,
     } = ctx;
 
@@ -91,10 +93,13 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     let apiKey = '';
     isManagedTokenRef.current = false;
     setVoiceRequestsRemaining(null);
+    const activeLiveModel = (mainAssistantModelRef.current || GEMINI_LIVE_MODEL).trim();
     apiKey = await electronAPI.invoke('get-gemini-token');
-    addLog('info', `Voice route selected: byok-direct | Model: ${GEMINI_LIVE_MODEL} | Auth: gemini-api-key`);
+    addLog('info', `Voice route selected: byok-direct | Model: ${activeLiveModel} | Auth: gemini-api-key`);
     if (!apiKey) {
-        throw new Error('Gemini API key required for direct voice mode. Add it in Settings > API.');
+        const missingErr = new Error('Gemini API key required for direct voice mode. Add it in Settings > API.');
+        onClassifiedError?.(classifyLiveError(missingErr));
+        throw missingErr;
     }
     addLog('success', 'Voice AI: BYOK direct route locked with stored Gemini API key.');
 
@@ -117,9 +122,24 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     inAnalyser.fftSize = 256;
     inputAnalyserRef.current = inAnalyser;
 
-    // 2. Get Microphone
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    micStreamRef.current = stream;
+    // 2. Get Microphone (non-fatal: fall back to text-only Live mode if missing or denied)
+    let stream: MediaStream | null = null;
+    try {
+        const micId = selectedMicIdRef?.current?.trim();
+        const audioConstraint: MediaTrackConstraints | boolean = micId
+            ? { deviceId: { exact: micId } }
+            : true;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+        micStreamRef.current = stream;
+        onMicStatusChange?.('ready');
+    } catch (micErr: any) {
+        const classifiedMic = classifyLiveError(micErr);
+        const micState = classifiedMic.category === 'mic_denied' ? 'denied' : 'missing';
+        micStreamRef.current = null;
+        setIsMicMuted(true);
+        onMicStatusChange?.(micState, classifiedMic.userMessage);
+        addLog('warning', `${classifiedMic.userMessage} ${classifiedMic.actionHint}`);
+    }
 
     const secureNotesPath = await electronAPI.invoke('get-notes-path');
     if (!secureNotesPath || typeof secureNotesPath !== 'string') {
@@ -205,7 +225,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     const ai = new GoogleGenAI({ apiKey });
     const connectWithConfig = async (sessionConfig: typeof config) => {
         return ai.live.connect({
-            model: GEMINI_LIVE_MODEL,
+            model: activeLiveModel,
             config: sessionConfig,
             callbacks: {
                 onmessage: (msg: any) => (sessionRef.current as any)?._onmessage?.(msg),
@@ -693,14 +713,13 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     };
 
     const onError = (e: any) => {
-        const errorMessage = e?.message || String(e || '');
-        const setupRejected = !liveSessionReadyRef.current && /invalid argument|bad request/i.test(errorMessage);
+        const errorMessage = redactSensitiveKeys(e?.message || String(e || ''));
+        const classified = classifyLiveError(e);
+        const setupRejected = !liveSessionReadyRef.current && classified.category === 'unsupported_config';
         if (setupRejected && !liveSetupFallbackAttemptedRef.current) {
             liveSetupFallbackAttemptedRef.current = true;
             sessionResumptionHandleRef.current = null;
-            addLog('warning', 'Live setup invalid argument se reject hui. Safe compatibility retry start ho raha hai.', {
-                reason: errorMessage,
-            });
+            addLog('warning', `Live setup rejected (${errorMessage}). Retrying with safe compatibility config...`);
             cleanup();
             setTimeout(() => {
                 if (!isManualDisconnectRef.current) {
@@ -710,19 +729,25 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
             return;
         }
 
-        addLog('error', `Session Error: ${e.message || 'Unknown error'}`);
-        console.error('[CORTEXA-CRITICAL] Session Error:', e);
+        onClassifiedError?.(classified);
+        addLog('error', `Session Error (${classified.category}): ${classified.userMessage}`, {
+            detail: errorMessage,
+        });
+        console.error('[CORTEXA-CRITICAL] Session Error:', errorMessage);
         commitPendingBillableVoiceRequest();
-        setError('Connection lost. Reconnecting...');
+        setError(classified.userMessage);
         cleanup();
-        handleAutoReconnect(e);
+        handleAutoReconnect({ ...e, message: errorMessage, classified });
     };
 
     const onClose = (e: any) => {
-        const reason = e.reason || `Code: ${e.code}`;
-        const setupRejected = !liveSessionReadyRef.current && /invalid argument|bad request/i.test(String(reason));
+        const closeCode = typeof e?.code === 'number' ? e.code : undefined;
+        const reasonText = redactSensitiveKeys(e?.reason || '');
+        const reason = reasonText || `Code: ${closeCode ?? 'unknown'}`;
+        const classified = classifyLiveError(reasonText || `WebSocket closed (${closeCode ?? 'unknown'})`, closeCode);
+        const setupRejected = !liveSessionReadyRef.current && classified.category === 'unsupported_config';
         if (setupRejected && !liveSetupFallbackAttemptedRef.current) {
-            addLog('warning', `Session setup rejected: ${reason}. Retrying with safe compatibility config...`);
+            addLog('warning', `Session setup rejected (${reason}). Retrying with safe compatibility config...`);
             liveSetupFallbackAttemptedRef.current = true;
             sessionResumptionHandleRef.current = null;
             cleanup();
@@ -734,14 +759,14 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
             return;
         }
 
-        addLog('warning', `Session Closed: ${reason}`);
+        addLog('warning', `Session Closed (code=${closeCode ?? 'n/a'}): ${reason}`);
         commitPendingBillableVoiceRequest();
         cleanup();
-        // Reconnect on unexpected closes (non-1000) OR when Google ends the session
-        // mid-conversation (code=1000, reason="Gemini session ended" â€” no GoAway received).
-        // In that case outer handleAutoReconnect will do a fresh connect with context + continue msg.
-        const isGeminiSessionEnded = e.code === 1000 && e.reason === 'Gemini session ended';
-        if (e.code !== 1000 || isGeminiSessionEnded) handleAutoReconnect(e);
+        const isGeminiSessionEnded = closeCode === 1000 && reasonText === 'Gemini session ended';
+        if (closeCode !== 1000 || isGeminiSessionEnded) {
+            onClassifiedError?.(classified);
+            handleAutoReconnect({ code: closeCode, reason: reasonText, message: reason, classified });
+        }
     };
     // Attach to session
     (session as any)._onmessage = onMessage;
@@ -765,10 +790,14 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     });
 
     let bootstrapRealtimeUnlockAt = 0;
-    stream.getAudioTracks().forEach((track) => {
-        track.enabled = true;
-    });
-    setIsMicMuted(false);
+    if (stream) {
+        stream.getAudioTracks().forEach((track) => {
+            track.enabled = true;
+        });
+        setIsMicMuted(false);
+    } else {
+        setIsMicMuted(true);
+    }
     if (bootstrapPayload.turns.length > 0 && initialSessionBootstrapState !== 'resumed') {
         addLog(
             'info',
@@ -803,7 +832,8 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
 
     // Microphone Link
     if (inputCtx && stream) {
-        const source = inputCtx.createMediaStreamSource(stream);
+        const activeStream = stream;
+        const source = inputCtx.createMediaStreamSource(activeStream);
         const scriptProcessor = inputCtx.createScriptProcessor(512, 1, 1);
         source.connect(inAnalyser);
         scriptProcessor.onaudioprocess = (e) => {
@@ -811,7 +841,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
             if (voiceCostLimitReachedRef.current) return;
             if (bootstrapRealtimeUnlockAt > Date.now()) return;
             if (!liveSessionReadyRef.current) return;
-            if (stream.getAudioTracks().every((track) => !track.enabled)) return;
+            if (activeStream.getAudioTracks().every((track) => !track.enabled)) return;
             const pcmBlob = createBlob(e.inputBuffer.getChannelData(0));
             session.sendRealtimeInput({ audio: pcmBlob });
         };

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useGeminiLive } from './useGeminiLive';
+import { useTextAgent } from './useTextAgent';
 import { useZoom } from './useZoom';
 import { useAudio } from './useAudio';
 import { ConnectionStatus, Chat, Message } from '../types';
@@ -76,6 +77,7 @@ export const useAppLogic = () => {
         setChildAgentModel,
         mainAssistantModelMeta,
         childAgentModelMeta,
+        modelsNotice,
     } = modelManager;
 
     // ── Core UI State ─────────────────────────────────────────────────────────
@@ -286,6 +288,14 @@ export const useAppLogic = () => {
         liveCompressionTargetTokens,
         isMicMuted,
         toggleMic,
+        lastConnectionError,
+        micStatus,
+        micNotice,
+        audioInputDevices,
+        selectedMicId,
+        setSelectedMicId,
+        refreshAudioDevices,
+        retryConnect,
         error,
         setError
     } = useGeminiLive({
@@ -314,6 +324,44 @@ export const useAppLogic = () => {
             });
         }
     });
+
+    const textAgent = useTextAgent({
+        userProfile,
+        markdownNotesPath,
+        memories,
+        onImageGenerated: handleImageGenerated,
+        onDiagramGenerated: handleDiagramGenerated,
+        onDashboardUpdated: handleDashboardUpdate,
+        onNotesUpdated: setNotes,
+        onTasksUpdated: setTasks,
+        onMemoriesUpdated: handleMemoriesUpdated,
+        onYouTubePlay: handleYouTubePlay,
+        thinkingEnabled,
+        modelId: childAgentModelMeta.id,
+        modelProvider: 'google',
+        addLog,
+        messages,
+        setMessages,
+    });
+
+    const lastLoggedModelsNoticeRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (modelsNotice && modelsNotice !== lastLoggedModelsNoticeRef.current) {
+            lastLoggedModelsNoticeRef.current = modelsNotice;
+            addLog('warning', modelsNotice);
+        }
+    }, [modelsNotice, addLog]);
+
+    useEffect(() => {
+        if ((lastConnectionError || status === ConnectionStatus.ERROR) && pendingVoiceUiPayloadRef.current) {
+            const pendingPayload = pendingVoiceUiPayloadRef.current;
+            pendingVoiceUiPayloadRef.current = null;
+            if (pendingPayload.text) {
+                addLog('warning', `Live session unavailable (${lastConnectionError?.userMessage || 'connection error'}). Falling back to ${childAgentModelMeta.id} for typed chat.`);
+                void textAgent.processMessage(pendingPayload.text, activeChatId);
+            }
+        }
+    }, [lastConnectionError, status, childAgentModelMeta.id, activeChatId, addLog, textAgent]);
 
     useEffect(() => {
         configureVoiceDelegationManager({
@@ -533,16 +581,24 @@ export const useAppLogic = () => {
         if (!activeChatId || (!payload.text && payload.attachments.length === 0)) return;
 
         if (status !== ConnectionStatus.CONNECTED) {
+            if ((lastConnectionError || status === ConnectionStatus.ERROR) && payload.text) {
+                setChatInput('');
+                setAttachedFiles([]);
+                addLog('warning', `Live session unavailable (${lastConnectionError?.userMessage || 'connection error'}). Replying via ${childAgentModelMeta.id}.`);
+                void textAgent.processMessage(payload.text, activeChatId);
+                return;
+            }
+
             pendingVoiceUiPayloadRef.current = payload;
             setChatInput('');
             setAttachedFiles([]);
 
             if (status === ConnectionStatus.CONNECTING) {
-                addLog('info', 'Gemini Live session connect ho rahi hai. Typed chat queue ho chuki hai aur connect hotay hi send ho jayegi.');
+                addLog('info', 'Gemini Live session is connecting. Typed chat is queued and will send automatically.');
                 return;
             }
 
-            addLog('info', 'Gemini Live disconnected thi. Ab session initialize karke typed chat same live assistant ko bhej raha hun.');
+            addLog('info', 'Initializing Live session for typed chat...');
             void Promise.resolve(connect());
             return;
         }
@@ -555,6 +611,9 @@ export const useAppLogic = () => {
         attachedFiles,
         activeChatId,
         status,
+        lastConnectionError,
+        childAgentModelMeta.id,
+        textAgent,
         connect,
         addLog,
         flushPendingVoiceUiPayload,
@@ -922,7 +981,16 @@ export const useAppLogic = () => {
         voiceHistory, handleDeleteHistoryItem, handleClearHistory,
         activeBackgroundRuns,
         handleManualChatSend,
-        isTextAgentProcessing: false,
+        isTextAgentProcessing: textAgent.isProcessing,
+        lastConnectionError,
+        micStatus,
+        micNotice,
+        audioInputDevices,
+        selectedMicId,
+        setSelectedMicId,
+        refreshAudioDevices,
+        retryConnect,
+        modelsNotice,
         handleNativeFileSelect, removeFile,
         messagesEndRef, fileInputRef, memoryInputRef,
         startResizingLeft, startResizingRight,

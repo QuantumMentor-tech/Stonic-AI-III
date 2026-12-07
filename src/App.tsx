@@ -42,6 +42,9 @@ function App() {
         chatInput, setChatInput,
         activeBackgroundRuns,
         handleManualChatSend, isTextAgentProcessing,
+        lastConnectionError, micStatus, micNotice,
+        audioInputDevices, selectedMicId, setSelectedMicId,
+        refreshAudioDevices, retryConnect,
         chats, activeChatId, handleNewChat, handleSwitchChat, handleDeleteChat,
         attachedFiles, setAttachedFiles,
         activeVideoId, setActiveVideoId,
@@ -275,6 +278,15 @@ function App() {
                         currentUser={null}
                         onManageSubscription={() => {}}
                         onLogout={() => {}}
+                        lastConnectionError={lastConnectionError}
+                        micStatus={micStatus}
+                        micNotice={micNotice}
+                        audioInputDevices={audioInputDevices}
+                        selectedMicId={selectedMicId}
+                        onSelectMic={setSelectedMicId}
+                        onRefreshMics={() => { void refreshAudioDevices(); }}
+                        onRetryConnect={retryConnect}
+                        onOpenSettings={() => setIsSettingsModalOpen(true)}
                     />
                 </main>
 
