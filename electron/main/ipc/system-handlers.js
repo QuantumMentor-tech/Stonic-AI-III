@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, desktopCapturer, dialog, ipcMain, nativeImage, Notification } = require('electron');
+const { app, BrowserWindow, clipboard, desktopCapturer, dialog, ipcMain, nativeImage, Notification, shell } = require('electron');
 const { exec, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -494,6 +494,15 @@ function registerSystemHandlers() {
         status: error.response?.status,
         data: error.response?.data,
       };
+    }
+  });
+
+  ipcMain.handle('open-windows-mic-privacy', async () => {
+    try {
+      await shell.openExternal('ms-settings:privacy-microphone');
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
     }
   });
 

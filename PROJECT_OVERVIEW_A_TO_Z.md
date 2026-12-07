@@ -99,7 +99,7 @@ Exposes `window.electronAPI`:
   - `system-open`, `system-exec-command`, `system-cancel-command` (supports Windows `taskkill /T /F`)
   - `web-search`, `search-files-content`, `save-image`, `read-file-content` (supports PDF via `pdf-parse` and DOCX via `mammoth`), `pick-and-read-files`
   - `clipboard-read`, `clipboard-write`, `get-screen-sources`, `send-notification`, `http-fetch`
-  - `get-detailed-system-info`, `window-control`, `get-processes`, `kill-process`, `send-whatsapp-keyboard`
+  - `get-detailed-system-info`, `window-control`, `get-processes`, `kill-process`, `send-whatsapp-keyboard`, `open-windows-mic-privacy`
 - `skills-handlers.js` (256 lines):
   - `skills-get-all`, `skills-load-content`, `skills-save`, `skills-delete`, `skills-toggle`
   - Reads core skills (`electron/skills/core/` or `resourcesPath/skills/core/`) and custom skills (`Documents/Cortexa Data/skills/custom/`), parsing YAML frontmatter in `SKILL.md`.
@@ -171,7 +171,7 @@ Exposes `window.electronAPI`:
 - **Layout (`src/components/layout/`):** `MainLayout.tsx`, `Navbar.tsx`, `LeftSidebar.tsx`, `CenterPanel.tsx`, `RightPanel.tsx`, `RadarMap.tsx`
 - **Dashboard (`src/components/dashboard/`):** `SubAgentsPanelNew.tsx`, `TopControls.tsx`, `VisualHubPanel.tsx`
 - **Modals (`src/components/modals/`):** `ContactsModal.tsx`, `DashboardSettingsModal.tsx`, `HistoryModal.tsx`, `MemoryModal.tsx`, `SecretKeyModal.tsx`, `SettingsModal.tsx`, `UserProfileModal.tsx`
-- **Modules (`src/components/modules/`):** `ActionBlock.tsx`, `AgentActionDetails.tsx`, `AIGlobePortal.tsx`, `BackgroundAgentsIndicator.tsx`, `ChatMessageSteps.tsx`, `EmbeddedBrowser.tsx`, `FolderExplorer.tsx`, `LoadingScreen.tsx`, `MarkdownWorkspace.tsx`, `NotesSection.tsx`, `SidebarLeft.tsx`, `SidebarRight.tsx`, `SidebarRightHistory.tsx`, `StatusChip.tsx`, `SubAgentsPanel.tsx`, `SystemConnections.tsx`, `SystemControls.tsx`, `TasksSection.tsx`, `TasksWorkspace.tsx`, `ThinkingBlock.tsx`, `VisualHub.tsx`, `YouTubePlayer.tsx`, plus `settings/` (`ApiKeysSection.tsx`, `GeneralSection.tsx`, `SettingsUIComponents.tsx`) and `sidebar-right/` (`ChatContextBar.tsx`, `ChatInputBox.tsx`, `ChatMessageList.tsx`).
+- **Modules (`src/components/modules/`):** `ActionBlock.tsx`, `AgentActionDetails.tsx`, `AIGlobePortal.tsx`, `BackgroundAgentsIndicator.tsx`, `ChatMessageSteps.tsx`, `EmbeddedBrowser.tsx`, `FolderExplorer.tsx`, `LoadingScreen.tsx`, `MarkdownWorkspace.tsx`, `NotesSection.tsx`, `SidebarLeft.tsx`, `SidebarRight.tsx`, `SidebarRightHistory.tsx`, `StatusChip.tsx`, `SubAgentsPanel.tsx`, `SystemConnections.tsx`, `SystemControls.tsx`, `TasksSection.tsx`, `TasksWorkspace.tsx`, `ThinkingBlock.tsx`, `VisualHub.tsx`, `YouTubePlayer.tsx`, plus `settings/` (`ApiKeysSection.tsx`, `GeneralSection.tsx`, `MicrophoneSection.tsx`, `SettingsUIComponents.tsx`) and `sidebar-right/` (`ChatContextBar.tsx`, `ChatInputBox.tsx`, `ChatMessageList.tsx`).
 - **Voice & Visuals:** `voice/AICore.tsx`, `voice/TranscriptTerminal.tsx`, `ui/HolographicCard.tsx`, `ui/NeonButton.tsx`, `DotGlobe.tsx`, `LogTerminal.tsx`, `ParticleSphere.tsx`, `SkillsManager.tsx`, `TodayHeadlines.tsx`, `Transcript.tsx`, `VoiceOrb.tsx`.
 
 ---

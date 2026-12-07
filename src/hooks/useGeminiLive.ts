@@ -186,9 +186,32 @@ export const useGeminiLive = ({
           label: d.label || `Microphone ${idx + 1}`,
         }));
       setAudioInputDevices(mics);
-      if (mics.length === 0) {
-        setMicStatus('missing');
+
+      // Check permission state if supported
+      let permissionDenied = false;
+      try {
+        const perm = await navigator.permissions?.query?.({ name: 'microphone' as PermissionName });
+        if (perm?.state === 'denied') permissionDenied = true;
+      } catch {
+        // permissions.query('microphone') not supported in all contexts
       }
+
+      if (permissionDenied) {
+        setMicStatus('denied');
+      } else if (mics.length === 0) {
+        setMicStatus('missing');
+      } else {
+        setMicStatus('ready');
+      }
+
+      // Fall back to default device if saved device is missing
+      const currentSelected = selectedMicIdRef.current;
+      if (currentSelected && !mics.some((m) => m.deviceId === currentSelected)) {
+        setSelectedMicIdState('');
+        selectedMicIdRef.current = '';
+        localStorage.setItem('cortexa_selected_mic_id', '');
+      }
+
       return mics;
     } catch {
       return [];
@@ -197,6 +220,15 @@ export const useGeminiLive = ({
 
   useEffect(() => {
     void refreshAudioDevices();
+    const mediaDevices = navigator.mediaDevices;
+    if (!mediaDevices?.addEventListener) return;
+    const handleDeviceChange = () => {
+      void refreshAudioDevices();
+    };
+    mediaDevices.addEventListener('devicechange', handleDeviceChange);
+    return () => {
+      mediaDevices.removeEventListener('devicechange', handleDeviceChange);
+    };
   }, [refreshAudioDevices]);
 
   // Cortexa Voice Request limit tracking

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { X, Key, BookOpen, CheckCircle2, Sparkles, RefreshCw, AlertTriangle } from 'lucide-react';
+import { X, Key, BookOpen, CheckCircle2, Sparkles, RefreshCw, AlertTriangle, Mic } from 'lucide-react';
+import MicrophoneSection from '../modules/settings/MicrophoneSection';
 import { useAudio } from '../../hooks/useAudio';
 import {
   CURATED_CHILD_MODELS,
@@ -17,15 +18,29 @@ import {
   validateOrMigrateModelSelection,
 } from '../../lib/gemini-models-service';
 
-export type SettingsSection = 'api' | 'guide';
+export type SettingsSection = 'api' | 'microphone' | 'guide';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialSection?: SettingsSection;
+  micStatus?: 'ready' | 'missing' | 'denied';
+  audioInputDevices?: Array<{ deviceId: string; label: string }>;
+  selectedMicId?: string;
+  onSelectMic?: (deviceId: string) => void;
+  onRefreshMics?: () => Promise<any>;
 }
 
-const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialSection = 'api' }) => {
+const SettingsModal: React.FC<SettingsModalProps> = ({
+  isOpen,
+  onClose,
+  initialSection = 'api',
+  micStatus = 'ready',
+  audioInputDevices = [],
+  selectedMicId = '',
+  onSelectMic = () => {},
+  onRefreshMics = async () => [],
+}) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>(initialSection);
   const [geminiKey, setGeminiKey] = useState('');
   const [mainAssistantModel, setMainAssistantModel] = useState(MAIN_ASSISTANT_MODEL_ID);
@@ -45,7 +60,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
 
   useEffect(() => {
     if (!isOpen) return;
-    setActiveSection(initialSection === 'guide' ? 'guide' : 'api');
+    setActiveSection(
+      initialSection === 'guide' ? 'guide' : initialSection === 'microphone' ? 'microphone' : 'api'
+    );
   }, [initialSection, isOpen]);
 
   const refreshModelList = useCallback(async (explicitKey?: string) => {
@@ -151,6 +168,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
           <div className="flex-1 p-4 space-y-2">
             {([
               { id: 'api', label: 'API Keys', icon: <Key size={14} /> },
+              { id: 'microphone', label: 'Microphone', icon: <Mic size={14} /> },
               { id: 'guide', label: 'Developer Guide', icon: <BookOpen size={14} /> },
             ] as const).map((section) => (
               <button
@@ -181,6 +199,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
 
         <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0a0a]">
           <div className="flex-1 overflow-y-auto custom-scrollbar px-10 py-10">
+            {activeSection === 'microphone' && (
+              <div className="max-w-4xl mx-auto">
+                <MicrophoneSection
+                  micStatus={micStatus}
+                  audioInputDevices={audioInputDevices}
+                  selectedMicId={selectedMicId}
+                  onSelectMic={onSelectMic}
+                  onRefreshMics={onRefreshMics}
+                  playClick={playClick}
+                />
+              </div>
+            )}
+
             {activeSection === 'api' && (
               <div className="max-w-4xl mx-auto space-y-10">
                 <header className="space-y-2 border-b border-white/10 pb-6">

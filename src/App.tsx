@@ -25,7 +25,7 @@ function App() {
         voiceHistory, handleDeleteHistoryItem, handleClearHistory,
         isDashboardModalOpen, setIsDashboardModalOpen,
         isSettingsModalOpen, setIsSettingsModalOpen,
-        settingsSection,
+        settingsSection, setSettingsSection,
         hasCheckedKey,
         isLoading,
         isInitialLoading, setIsInitialLoading,
@@ -42,9 +42,10 @@ function App() {
         chatInput, setChatInput,
         activeBackgroundRuns,
         handleManualChatSend, isTextAgentProcessing,
-        lastConnectionError, micStatus, micNotice,
+        lastConnectionError, micStatus,
         audioInputDevices, selectedMicId, setSelectedMicId,
         refreshAudioDevices, retryConnect,
+        micToast, dismissMicToast, openMicrophoneSettings,
         chats, activeChatId, handleNewChat, handleSwitchChat, handleDeleteChat,
         attachedFiles, setAttachedFiles,
         activeVideoId, setActiveVideoId,
@@ -167,6 +168,11 @@ function App() {
                     isOpen={isSettingsModalOpen}
                     onClose={() => setIsSettingsModalOpen(false)}
                     initialSection={settingsSection}
+                    micStatus={micStatus}
+                    audioInputDevices={audioInputDevices}
+                    selectedMicId={selectedMicId}
+                    onSelectMic={setSelectedMicId}
+                    onRefreshMics={refreshAudioDevices}
                 />
                 <SkillsManager
                     isOpen={isSkillsModalOpen}
@@ -279,14 +285,8 @@ function App() {
                         onManageSubscription={() => {}}
                         onLogout={() => {}}
                         lastConnectionError={lastConnectionError}
-                        micStatus={micStatus}
-                        micNotice={micNotice}
-                        audioInputDevices={audioInputDevices}
-                        selectedMicId={selectedMicId}
-                        onSelectMic={setSelectedMicId}
-                        onRefreshMics={() => { void refreshAudioDevices(); }}
                         onRetryConnect={retryConnect}
-                        onOpenSettings={() => setIsSettingsModalOpen(true)}
+                        onOpenSettings={() => { setSettingsSection('api'); setIsSettingsModalOpen(true); }}
                     />
                 </main>
 
@@ -296,6 +296,27 @@ function App() {
                         videoId={activeVideoId}
                         onClose={() => setActiveVideoId(null)}
                     />
+                )}
+
+                {micToast && (
+                    <div className="fixed bottom-5 right-5 z-[250] flex items-center gap-3 px-4 py-2.5 rounded-xl border border-amber-500/30 bg-[#121216]/95 backdrop-blur-md shadow-2xl text-xs text-amber-100 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                        <span>No microphone found</span>
+                        <button
+                            type="button"
+                            onClick={openMicrophoneSettings}
+                            className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium transition-colors"
+                        >
+                            Open Settings
+                        </button>
+                        <button
+                            type="button"
+                            onClick={dismissMicToast}
+                            aria-label="Dismiss"
+                            className="text-white/40 hover:text-white text-xs"
+                        >
+                            ×
+                        </button>
+                    </div>
                 )}
             </div>
         </div>

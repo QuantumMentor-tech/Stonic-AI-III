@@ -62,12 +62,6 @@ interface RightPanelProps {
     onManageSubscription: () => void;
     onLogout: () => void;
     lastConnectionError?: ClassifiedLiveError | null;
-    micStatus?: 'ready' | 'missing' | 'denied';
-    micNotice?: string | null;
-    audioInputDevices?: Array<{ deviceId: string; label: string }>;
-    selectedMicId?: string;
-    onSelectMic?: (deviceId: string) => void;
-    onRefreshMics?: () => void;
     onRetryConnect?: () => void;
     onOpenSettings?: () => void;
 }
@@ -125,12 +119,6 @@ const RightPanel: React.FC<RightPanelProps> = ({
     onManageSubscription,
     onLogout,
     lastConnectionError = null,
-    micStatus = 'ready',
-    micNotice = null,
-    audioInputDevices = [],
-    selectedMicId = '',
-    onSelectMic = () => {},
-    onRefreshMics = () => {},
     onRetryConnect = () => {},
     onOpenSettings = () => {},
 }) => {
@@ -145,12 +133,6 @@ const RightPanel: React.FC<RightPanelProps> = ({
         >
             <LiveStatusBanner
                 lastConnectionError={lastConnectionError}
-                micStatus={micStatus}
-                micNotice={micNotice}
-                audioInputDevices={audioInputDevices}
-                selectedMicId={selectedMicId}
-                onSelectMic={onSelectMic}
-                onRefreshMics={onRefreshMics}
                 onRetryConnect={onRetryConnect}
                 onOpenSettings={onOpenSettings}
             />

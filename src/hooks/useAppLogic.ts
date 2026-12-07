@@ -91,7 +91,9 @@ export const useAppLogic = () => {
     const [isDashboardModalOpen, setIsDashboardModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-    const [settingsSection, setSettingsSection] = useState<'api' | 'guide'>('api');
+    const [settingsSection, setSettingsSection] = useState<'api' | 'microphone' | 'guide'>('api');
+    const [micToast, setMicToast] = useState(false);
+    const micToastTimerRef = useRef<number | null>(null);
     const [hasCheckedKey, setHasCheckedKey] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -924,9 +926,39 @@ export const useAppLogic = () => {
         }
     }, [isResizingLeft, isResizingRight, resize]);
 
+    const triggerMicToast = useCallback(() => {
+        setMicToast(true);
+        if (micToastTimerRef.current !== null) {
+            window.clearTimeout(micToastTimerRef.current);
+        }
+        micToastTimerRef.current = window.setTimeout(() => {
+            setMicToast(false);
+        }, 4500);
+    }, []);
+
+    const openMicrophoneSettings = useCallback(() => {
+        setMicToast(false);
+        setSettingsSection('microphone');
+        setIsSettingsModalOpen(true);
+    }, []);
+
+    const handleToggleMic = useCallback(() => {
+        if (micStatus === 'missing' || micStatus === 'denied' || audioInputDevices.length === 0) {
+            triggerMicToast();
+            return;
+        }
+        toggleMic();
+    }, [micStatus, audioInputDevices.length, triggerMicToast, toggleMic]);
+
     const handleStartStop = () => {
-        if (status === ConnectionStatus.CONNECTED) disconnect();
-        else connect();
+        if (status === ConnectionStatus.CONNECTED) {
+            disconnect();
+        } else {
+            if (micStatus === 'missing' || micStatus === 'denied' || audioInputDevices.length === 0) {
+                triggerMicToast();
+            }
+            connect();
+        }
     };
 
     return {
@@ -1008,7 +1040,8 @@ export const useAppLogic = () => {
         voiceBootstrapMetrics, voiceSessionBootstrapState,
         liveCompressionTriggerTokens, liveCompressionTargetTokens,
         accountAccessState, setAccountAccessState,
-        isMicMuted, toggleMic,
+        isMicMuted, toggleMic: handleToggleMic,
+        micToast, dismissMicToast: () => setMicToast(false), openMicrophoneSettings,
         vaultPath, setVaultPath,
         addLog,
         sendOpenRouterChat,
