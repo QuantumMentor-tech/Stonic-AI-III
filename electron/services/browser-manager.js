@@ -187,7 +187,7 @@ class BrowserManagerService {
         this.browser = null;
         this.context = null;
         this.activePage = null;
-        this.stonicWin = null; // Reference to the themed window
+        this.cortexaWin = null; // Reference to the themed window
         this.elementMap = new Map();
         this._pendingFileChooser = null;  // Captured during click for upload tools
         this._pendingFileChooserTimeout = null;
@@ -265,11 +265,11 @@ class BrowserManagerService {
             ],
         });
 
-        // Open the Stonic Neural themed window for the user
+        // Open the Cortexa Neural themed window for the user
         // Note: createBrowserWindow is defined in main.js, we can call it if we import it or use IPC.
         // Since this file is required by main.js, we might need a better way to get the function.
         // A simple way is to use the global app instance or events.
-        app.emit('open-stonic-neural-browser', 'https://www.google.com');
+        app.emit('open-cortexa-neural-browser', 'https://www.google.com');
 
         this.browser = this.context.browser();
 
@@ -375,7 +375,7 @@ class BrowserManagerService {
 
             // Sync the themed window if it exists
             console.log('[BrowserService] Emitting sync signal for URL:', page.url());
-            app.emit('sync-stonic-neural-browser', page.url());
+            app.emit('sync-cortexa-neural-browser', page.url());
 
             const title = await page.title();
             return {
@@ -406,7 +406,7 @@ class BrowserManagerService {
             await page.goBack({ waitUntil: 'domcontentloaded', timeout: 10000 });
             
             // Sync the themed window
-            app.emit('sync-stonic-neural-browser', page.url());
+            app.emit('sync-cortexa-neural-browser', page.url());
 
             const title = await page.title();
             return {
@@ -437,7 +437,7 @@ class BrowserManagerService {
             await page.goForward({ waitUntil: 'domcontentloaded', timeout: 10000 });
 
             // Sync the themed window
-            app.emit('sync-stonic-neural-browser', page.url());
+            app.emit('sync-cortexa-neural-browser', page.url());
 
             const title = await page.title();
             return {
@@ -469,7 +469,7 @@ class BrowserManagerService {
             try { await page.waitForLoadState('networkidle', { timeout: 5000 }); } catch (e) { }
             
             // Sync the themed window
-            app.emit('sync-stonic-neural-browser', page.url());
+            app.emit('sync-cortexa-neural-browser', page.url());
 
             const title = await page.title();
             return {

@@ -337,7 +337,7 @@ export const executeDelegation = async (config: DelegationConfig): Promise<Deleg
                 throwIfCancelled();
                 if (Date.now() - requestStartedAt > DELEGATION_TIMEOUT_MS) throw new Error('Delegation exceeded maximum runtime');
 
-                const usage = responseData?._stonic?.usage || responseData?.usage || {};
+                const usage = responseData?._cortexa?.usage || responseData?.usage || {};
                 totalPromptTokens += Number(usage.prompt_tokens ?? usage.promptTokens ?? usage.input_tokens ?? 0);
                 totalCompletionTokens += Number(usage.completion_tokens ?? usage.completionTokens ?? usage.output_tokens ?? 0);
                 totalTurns++;

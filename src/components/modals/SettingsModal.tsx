@@ -64,7 +64,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
 
       if (results.every((result: boolean) => result === true)) {
         setMessage({ type: 'success', text: 'Configuration saved' });
-        window.dispatchEvent(new CustomEvent('stonic-settings-updated'));
+        window.dispatchEvent(new CustomEvent('cortexa-settings-updated'));
         window.setTimeout(() => setMessage(null), 3000);
       } else {
         setMessage({ type: 'error', text: 'Some values could not be saved' });

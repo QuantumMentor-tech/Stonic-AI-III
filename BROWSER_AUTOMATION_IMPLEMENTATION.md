@@ -2,7 +2,7 @@
 
 ## ✅ Kya Successfully Implement Kiya Gaya
 
-Usman bhai, aapke **Stonic Desktop App** mein ab **world-class browser automation capability** successfully add ho gayi hai! 🚀
+Usman bhai, aapke **Cortexa Desktop App** mein ab **world-class browser automation capability** successfully add ho gayi hai! 🚀
 
 ---
 
@@ -191,7 +191,7 @@ AI Flow:
 
 ## ✨ **Unique Advantages Over OpenClaw**
 
-| Feature | OpenClaw | Stonic (Hamara) |
+| Feature | OpenClaw | Cortexa (Hamara) |
 |---------|----------|-----------------|
 | **Setup** | Manual extension install | Zero setup! |
 | **Browser** | User's browser (risky) | Isolated browser (safe) |
@@ -293,7 +293,7 @@ Before user testing, verify:
 
 ## 📝 **Roman Urdu Me Summary**
 
-Usman bhai, ab aapka Stonic AI assistant **poore browser ko control** kar sakta hai! 
+Usman bhai, ab aapka Cortexa assistant **poore browser ko control** kar sakta hai! 
 
 **Highlights:**
 - ✅ **No extension needed** - Seedha kaam shuru!

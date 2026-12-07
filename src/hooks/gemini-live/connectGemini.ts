@@ -251,7 +251,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
     reconnectAttemptsRef.current = 0;
     currentToolCallsInTurnRef.current = 0;
     currentDelegationsInTurnRef.current = 0;
-    addLog('info', 'Stonic Live socket open hai. Server setup confirmation ka wait ho raha hai.');
+    addLog('info', 'Cortexa Live socket open hai. Server setup confirmation ka wait ho raha hai.');
 
     // 4. Bind Handlers & Start Streaming
     // Tracks whether current turn had actual audio/voice output (not just tool calls)
@@ -306,7 +306,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
             liveSetupFallbackAttemptedRef.current = false;
             isConnectingRef.current = false;
             setStatus(ConnectionStatus.CONNECTED);
-            addLog('success', 'Stonic Live setup confirmed');
+            addLog('success', 'Cortexa Live setup confirmed');
 
             if (pendingLiveClientContentQueueRef.current.length > 0 && sessionRef.current) {
                 const queuedItems = [...pendingLiveClientContentQueueRef.current];
@@ -711,7 +711,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
         }
 
         addLog('error', `Session Error: ${e.message || 'Unknown error'}`);
-        console.error('[STONIC-CRITICAL] Session Error:', e);
+        console.error('[CORTEXA-CRITICAL] Session Error:', e);
         commitPendingBillableVoiceRequest();
         setError('Connection lost. Reconnecting...');
         cleanup();

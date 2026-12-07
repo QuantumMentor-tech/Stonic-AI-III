@@ -1,5 +1,5 @@
 // PWA App Logic - Enhanced for Professional UI
-class StonicRemoteApp {
+class CortexaRemoteApp {
     constructor() {
         this.socket = null;
         this.token = null;
@@ -405,9 +405,9 @@ class StonicRemoteApp {
 
 // Initialize
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { window.app = new StonicRemoteApp(); });
+    document.addEventListener('DOMContentLoaded', () => { window.app = new CortexaRemoteApp(); });
 } else {
-    window.app = new StonicRemoteApp();
+    window.app = new CortexaRemoteApp();
 }
 
 // PWA Service Worker

@@ -1,10 +1,10 @@
-# 🤖 STONIC AI - Voice Assistant Capabilities
+# 🤖 CORTEXA - Voice Assistant Capabilities
 **Aapki JARVIS-Level AI Assistant**
 
 ---
 
 ## 📋 **Quick Overview**
-STONIC ek powerful voice-controlled AI assistant hai jo aapke desktop par kaam karta hai. Yeh dekh sakta hai (camera + screen), samajh sakta hai (PDFs, images, documents), aur real actions perform kar sakta hai (files banaye, apps open kare, WhatsApp message bheje).
+CORTEXA ek powerful voice-controlled AI assistant hai jo aapke desktop par kaam karta hai. Yeh dekh sakta hai (camera + screen), samajh sakta hai (PDFs, images, documents), aur real actions perform kar sakta hai (files banaye, apps open kare, WhatsApp message bheje).
 
 ---
 
@@ -115,7 +115,7 @@ STONIC ek powerful voice-controlled AI assistant hai jo aapke desktop par kaam k
 
 ### 🧠 **9. Intelligent Problem Solving**
 
-STONIC ek **JARVIS-level mindset** ke saath kaam karta hai:
+CORTEXA ek **JARVIS-level mindset** ke saath kaam karta hai:
 - **Tool Chaining**: Multiple tools ko sequence mein use kar sakta hai
 - **Creative Solutions**: Agar ek tool se kaam nahi ho raha, toh alternative approach try karta hai
 - **No Limits**: "Yeh possible nahi hai" kabhi nahi kehta, har problem ka solution dhoondta hai
@@ -142,7 +142,7 @@ AI: ✅ `set_clipboard(text)` → `execute_shell_command(PowerShell Excel script
 
 ## 🔐 **Safety Features**
 
-STONIC responsible AI hai, yeh **HAMESHA confirmation maangta hai** before:
+CORTEXA responsible AI hai, yeh **HAMESHA confirmation maangta hai** before:
 - Files ya folders delete karne se pehle
 - Processes kill karne se pehle
 - System shutdown/restart se pehle
@@ -217,7 +217,7 @@ STONIC responsible AI hai, yeh **HAMESHA confirmation maangta hai** before:
 
 ## 💡 **Key Differentiators** (Kya Special Hai?)
 
-Unlike regular AI chatbots (ChatGPT, etc.), STONIC:
+Unlike regular AI chatbots (ChatGPT, etc.), CORTEXA:
 1. ✅ Aapke **computer ko physically control** kar sakta hai
 2. ✅ **Dekh sakta hai** (camera, screen, files)
 3. ✅ **Real actions perform** kar sakta hai (files banaye, apps chalaye, messages bheje)
@@ -242,7 +242,7 @@ Unlike regular AI chatbots (ChatGPT, etc.), STONIC:
 **Version:** 1.0  
 **Platform:** Windows Desktop (Electron App)  
 **Wake Word:** "Jarvis"  
-**Developer:** Stonic AI Team (Founder: Usman)
+**Developer:** Cortexa Team (Founder: Usman)
 
 ---
 

@@ -147,7 +147,7 @@ export const useTextAgent = ({
                 }
             } catch (e) { /* skills are optional — don't block AI */ }
 
-            // ═══ Load Bootstrap Files (.stonic/) ═══
+            // ═══ Load Bootstrap Files (.cortexa/) ═══
             let bootstrapContent: any = null;
             try {
                 bootstrapContent = await electronAPI.invoke('read-bootstrap-files');
@@ -321,7 +321,7 @@ export const useTextAgent = ({
                         throw new Error('Request exceeded maximum safe runtime');
                     }
 
-                    const usage = responseData?._stonic?.usage || responseData?.usage || {};
+                    const usage = responseData?._cortexa?.usage || responseData?.usage || {};
                     totalPromptTokens += Number(usage.prompt_tokens ?? usage.promptTokens ?? usage.input_tokens ?? 0);
                     totalCompletionTokens += Number(usage.completion_tokens ?? usage.completionTokens ?? usage.output_tokens ?? 0);
                     totalTurns++;

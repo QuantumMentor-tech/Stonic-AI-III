@@ -13,7 +13,7 @@ const { clipboard, Notification } = require('electron');
 const http = require('http');
 const WebSocket = require('ws');
 require('dotenv').config();
-const bootstrapHelpers = require('./main/bootstrap/stonic-bootstrap');
+const bootstrapHelpers = require('./main/bootstrap/cortexa-bootstrap');
 const { migrateLegacyData } = require('./main/bootstrap/migrate-legacy-data');
 const { registerDomainHandlers } = require('./main/ipc');
 
@@ -41,12 +41,12 @@ ipcMain.handle('open-external-link', async (event, url) => {
 });
 
 // NEURAL BROWSER GLOBAL HANDLERS
-app.on('open-stonic-neural-browser', (url) => {
-  console.log('[Main] Received open-stonic-neural-browser event:', url);
+app.on('open-cortexa-neural-browser', (url) => {
+  console.log('[Main] Received open-cortexa-neural-browser event:', url);
   createBrowserWindow(url);
 });
 
-app.on('sync-stonic-neural-browser', (url) => {
+app.on('sync-cortexa-neural-browser', (url) => {
   BrowserWindow.getAllWindows().forEach(win => {
     if (win.webContents.getURL().includes('mode=browser')) {
       win.webContents.send('neural-browser-sync', url);
@@ -68,13 +68,13 @@ let powerSaveId = null;
 
 
 
-const ensureStonicDirectories = () => bootstrapHelpers.ensureStonicDirectories(app);
-const getStonicBootstrapDir = () => bootstrapHelpers.getStonicBootstrapDir(app);
-const getStonicMemoryDir = () => bootstrapHelpers.getStonicMemoryDir(app);
+const ensureCortexaDirectories = () => bootstrapHelpers.ensureCortexaDirectories(app);
+const getCortexaBootstrapDir = () => bootstrapHelpers.getCortexaBootstrapDir(app);
+const getCortexaMemoryDir = () => bootstrapHelpers.getCortexaMemoryDir(app);
 
 function createWindow() {
   // Ensure directories exist before UI loads
-  ensureStonicDirectories();
+  ensureCortexaDirectories();
 
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -411,7 +411,7 @@ function registerHandlers() {
   // Read all bootstrap files for system prompt injection
   ipcMain.handle('read-bootstrap-files', async () => {
     try {
-      const dir = getStonicBootstrapDir();
+      const dir = getCortexaBootstrapDir();
 
       const readSafely = (filePath) => {
         try {
@@ -444,7 +444,7 @@ function registerHandlers() {
         return false;
       }
 
-      const dir = getStonicBootstrapDir();
+      const dir = getCortexaBootstrapDir();
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
       fs.writeFileSync(path.join(dir, filename), content, 'utf8');
@@ -643,7 +643,7 @@ function registerHandlers() {
   });
 
   // Alias for AI/Frontend clarity - Returns Cortexa Data folder path
-  ipcMain.handle('get-stonic-data-path', async () => {
+  ipcMain.handle('get-cortexa-data-path', async () => {
     const cortexaDataPath = path.join(app.getPath('documents'), 'Cortexa Data');
     if (!fs.existsSync(cortexaDataPath)) {
       fs.mkdirSync(cortexaDataPath, { recursive: true });

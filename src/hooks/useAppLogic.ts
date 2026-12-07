@@ -175,8 +175,8 @@ export const useAppLogic = () => {
             });
         };
 
-        window.addEventListener('stonic-settings-updated', handleSettingsUpdated);
-        return () => window.removeEventListener('stonic-settings-updated', handleSettingsUpdated);
+        window.addEventListener('cortexa-settings-updated', handleSettingsUpdated);
+        return () => window.removeEventListener('cortexa-settings-updated', handleSettingsUpdated);
     }, [setMainAssistantModel, setChildAgentModel]);
 
     const handleDeleteHistoryItem = async (timestamp: number) => {

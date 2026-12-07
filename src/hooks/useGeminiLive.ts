@@ -157,7 +157,7 @@ export const useGeminiLive = ({
   const [isMicMuted, setIsMicMuted] = useState(false);
   const lastAppliedThinkingEnabledRef = useRef<boolean | null>(null);
 
-  // Stonic Voice Request limit tracking
+  // Cortexa Voice Request limit tracking
   const [voiceRequestsRemaining, setVoiceRequestsRemaining] = useState<number | null>(null);
   const isManagedTokenRef = useRef(false);
   const managedCostRemainingUsdRef = useRef<number | null>(null);
@@ -296,7 +296,7 @@ export const useGeminiLive = ({
   useEffect(() => {
     // If we have initial history but local messages are empty (or default), load it
     if (initialHistory && initialHistory.length > 0 && messages.length === 0) {
-        console.log('[STONIC-MEMORY] Loading persisted history:', initialHistory.length, 'items');
+        console.log('[CORTEXA-MEMORY] Loading persisted history:', initialHistory.length, 'items');
         setMessages(initialHistory);
     }
   }, [initialHistory]); // Only run when initialHistory prop updates
@@ -398,7 +398,7 @@ export const useGeminiLive = ({
 
     // EXTREME LOGGING FOR DEBUGGING
     const timestamp = new Date().toLocaleTimeString();
-    const prefix = `[STONIC-DEBUG ${timestamp}]`;
+    const prefix = `[CORTEXA-DEBUG ${timestamp}]`;
     if (type === 'error') console.error(`${prefix} ❌ ${message}`, details || '');
     else if (type === 'warning') console.warn(`${prefix} ⚠️ ${message}`, details || '');
     else if (type === 'tool') console.log(`%c${prefix} 🛠️ ${message}`, 'color: #00e5ff; font-weight: bold; border-left: 3px solid #00e5ff; padding-left: 5px;', details || '');
@@ -610,9 +610,9 @@ export const useGeminiLive = ({
       pendingDelegationCompletionsRef.current.delete(run.runId);
 
       if (isFailure || isCancelled) {
-        console.warn(`[STONIC-BACKGROUND] ${run.runId}: delegated completion delivered with status ${eventType}.`);
+        console.warn(`[CORTEXA-BACKGROUND] ${run.runId}: delegated completion delivered with status ${eventType}.`);
       } else {
-        console.log(`[STONIC-BACKGROUND] ${run.runId}: delegated completion delivered to parent.`);
+        console.log(`[CORTEXA-BACKGROUND] ${run.runId}: delegated completion delivered to parent.`);
       }
 
       return true;
@@ -817,13 +817,13 @@ export const useGeminiLive = ({
 
     // Session Lock: Prevent multiple concurrent connection attempts
     if (isConnectingRef.current) {
-        console.warn('[STONIC-SESSION] Connection attempt already in progress. Ignoring.');
+        console.warn('[CORTEXA-SESSION] Connection attempt already in progress. Ignoring.');
         return;
     }
 
     // Already Connected: Don't start another one
     if (sessionRef.current && status === ConnectionStatus.CONNECTED) {
-        console.warn('[STONIC-SESSION] Already connected. Use disconnect() first.');
+        console.warn('[CORTEXA-SESSION] Already connected. Use disconnect() first.');
         return;
     }
 
@@ -884,11 +884,11 @@ export const useGeminiLive = ({
     const errorMsg = reason?.message || reason?.reason || String(reason || '');
     const isFatal = /credit|insufficient|quota|api key|invalid_model|balance|invalid argument|unsupported|bad request/i.test(errorMsg);
 
-    console.warn(`[STONIC-VOICE] handleAutoReconnect | reason="${errorMsg || 'no reason'}" | isFatal=${isFatal} | attempts=${reconnectAttemptsRef.current}/3 | manualDisconnect=${isManualDisconnectRef.current}`);
+    console.warn(`[CORTEXA-VOICE] handleAutoReconnect | reason="${errorMsg || 'no reason'}" | isFatal=${isFatal} | attempts=${reconnectAttemptsRef.current}/3 | manualDisconnect=${isManualDisconnectRef.current}`);
 
     // Fatal errors — never reconnect
     if (isFatal) {
-      console.error('[STONIC-VOICE] FATAL — no reconnect:', errorMsg);
+      console.error('[CORTEXA-VOICE] FATAL — no reconnect:', errorMsg);
       addLog('error', `Fatal Error: ${errorMsg}. Reconnect paused.`);
       isManualDisconnectRef.current = true;
       setError(errorMsg);
@@ -897,7 +897,7 @@ export const useGeminiLive = ({
 
     // Manual disconnect — always stop, no reconnect
     if (isManualDisconnectRef.current) {
-      console.log('[STONIC-VOICE] Manual disconnect detected — session stays closed.');
+      console.log('[CORTEXA-VOICE] Manual disconnect detected — session stays closed.');
       return;
     }
 
@@ -905,7 +905,7 @@ export const useGeminiLive = ({
     if (reconnectAttemptsRef.current < 3) {
       reconnectAttemptsRef.current += 1;
       shouldSendContinueRef.current = true;
-      console.log(`[STONIC-VOICE] Auto-reconnecting... attempt ${reconnectAttemptsRef.current}/3`);
+      console.log(`[CORTEXA-VOICE] Auto-reconnecting... attempt ${reconnectAttemptsRef.current}/3`);
       addLog('info', `Session interrupted. Auto-reconnecting (${reconnectAttemptsRef.current}/3)...`);
       setTimeout(() => {
         if (!isManualDisconnectRef.current) {
@@ -913,7 +913,7 @@ export const useGeminiLive = ({
         }
       }, 1500);
     } else {
-      console.warn('[STONIC-VOICE] Max reconnects (3/3) reached. Manual restart required.');
+      console.warn('[CORTEXA-VOICE] Max reconnects (3/3) reached. Manual restart required.');
       addLog('warning', 'Session reached max auto-reconnects (3/3). Please restart manually to continue.');
       isManualDisconnectRef.current = true;
     }
@@ -1002,7 +1002,7 @@ export const useGeminiLive = ({
         }
 
         const fileNames = attachments.map(f => f.name).join(', ');
-        addLog('info', `Sending ${attachments.length} files to Stonic: ${fileNames}`);
+        addLog('info', `Sending ${attachments.length} files to Cortexa: ${fileNames}`);
 
         // Build parts array: FILES FIRST, then TEXT PROMPT
         // This ensures AI sees the file data before the question (proper context)

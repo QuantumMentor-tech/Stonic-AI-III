@@ -169,16 +169,16 @@ function registerSystemHandlers() {
       settled = true;
       activeExecCommands.delete(resolvedCommandId);
       resolve({
-        success: !error && !child.__stonicCancelled,
+        success: !error && !child.__cortexaCancelled,
         commandId: resolvedCommandId,
         stdout: stdout ? stdout.toString().substring(0, 100000) : '',
         stderr: stderr ? stderr.toString().substring(0, 50000) : '',
-        error: child.__stonicCancelled ? 'Command cancelled by user.' : error?.message,
-        cancelled: Boolean(child.__stonicCancelled),
+        error: child.__cortexaCancelled ? 'Command cancelled by user.' : error?.message,
+        cancelled: Boolean(child.__cortexaCancelled),
         exitCode: error?.code || 0,
       });
     });
-    child.__stonicCancelled = false;
+    child.__cortexaCancelled = false;
     activeExecCommands.set(resolvedCommandId, child);
   }));
 
@@ -188,7 +188,7 @@ function registerSystemHandlers() {
       return { success: false, commandId, alreadyFinished: true };
     }
 
-    child.__stonicCancelled = true;
+    child.__cortexaCancelled = true;
     await killProcessTree(child);
     return { success: true, commandId };
   });

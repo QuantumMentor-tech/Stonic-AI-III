@@ -3,7 +3,7 @@
 > **Purpose:** Yeh report `gemini-live-2.5-flash-native-audio` model ki har cheez cover karti hai — capabilities, pricing, integration guide, limitations, aur production readiness. Koi bhi developer ya product owner is report se model ko samajh kar apni app mein integrate kar sakta hai.
 >
 > **Date:** March 2026
-> **Prepared for:** Stonic Desktop App Team
+> **Prepared for:** Cortexa Desktop App Team
 
 ---
 
@@ -24,8 +24,8 @@
 13. [Known Limitations & Issues](#13-known-limitations--issues)
 14. [Best Practices (Google Official)](#14-best-practices-google-official)
 15. [Production Readiness Assessment](#15-production-readiness-assessment)
-16. [Current Stonic Integration Analysis](#16-current-stonic-integration-analysis)
-17. [Recommendations for Stonic](#17-recommendations-for-stonic)
+16. [Current Cortexa Integration Analysis](#16-current-cortexa-integration-analysis)
+17. [Recommendations for Cortexa](#17-recommendations-for-cortexa)
 18. [Quick API Integration Guide](#18-quick-api-integration-guide)
 19. [Sources & References](#19-sources--references)
 
@@ -47,10 +47,10 @@
 
 ### Version Timeline
 - `gemini-2.0-flash-live-001` — Legacy, pre-native audio
-- `gemini-2.5-flash-native-audio-preview-12-2025` — Preview version (currently used in Stonic)
+- `gemini-2.5-flash-native-audio-preview-12-2025` — Preview version (currently used in Cortexa)
 - `gemini-live-2.5-flash-native-audio` — **GA version (recommended for production)**
 
-> **Action Item:** Stonic ko preview version se GA version pe migrate karna chahiye before March 19, 2026 deprecation.
+> **Action Item:** Cortexa ko preview version se GA version pe migrate karna chahiye before March 19, 2026 deprecation.
 
 ---
 
@@ -396,7 +396,7 @@ wss://{REGION}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1beta1.LlmB
 
 ## 10. Supported Languages (70)
 
-### South Asian Languages (Stonic Ke Liye Important)
+### South Asian Languages (Cortexa Ke Liye Important)
 **Urdu**, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Nepali, Odia, Punjabi, Tamil, Telugu, Assamese
 
 ### Major Global Languages
@@ -408,7 +408,7 @@ Albanian, Armenian, Azerbaijani, Basque, Belarusian, Bosnian, Bulgarian, Catalan
 ### Asian & Other Languages
 Afrikaans, Amharic, Filipino, Indonesian, Kazakh, Khmer, Lao, Malay, Mongolian, Swahili, Thai, Uzbek, Vietnamese, Zulu, Hebrew
 
-> **Key Takeaway:** Urdu, Hindi, English — teeno fully supported hain. Stonic ke liye perfect hai.
+> **Key Takeaway:** Urdu, Hindi, English — teeno fully supported hain. Cortexa ke liye perfect hai.
 
 ---
 
@@ -416,7 +416,7 @@ Afrikaans, Amharic, Filipino, Indonesian, Kazakh, Khmer, Lao, Malay, Mongolian, 
 
 | Voice Name | Voice Name | Voice Name |
 |------------|------------|------------|
-| Zephyr | **Puck** (default) | **Charon** (Stonic current) |
+| Zephyr | **Puck** (default) | **Charon** (Cortexa current) |
 | Kore | Fenrir | Leda |
 | Orus | Aoede | Callirrhoe |
 | Autonoe | Enceladus | Iapetus |
@@ -427,7 +427,7 @@ Afrikaans, Amharic, Filipino, Indonesian, Kazakh, Khmer, Lao, Malay, Mongolian, 
 | Achird | Zubenelgenubi | Vindemiatrix |
 | Sadachbia | Sadaltager | Sulafat |
 
-> **Stonic Currently Uses:** `Charon` voice. 30 voices mein se choose kar sakte hain as per user preference.
+> **Cortexa Currently Uses:** `Charon` voice. 30 voices mein se choose kar sakte hain as per user preference.
 
 ### Voice Selection in Config
 ```javascript
@@ -573,7 +573,7 @@ Available via Google AI Studio globally. Vertex AI specific Asia regions — che
 
 ---
 
-## 16. Current Stonic Integration Analysis
+## 16. Current Cortexa Integration Analysis
 
 ### Currently Used Model
 ```
@@ -624,7 +624,7 @@ Speaker Output
 
 ---
 
-## 17. Recommendations for Stonic
+## 17. Recommendations for Cortexa
 
 ### Immediate Actions (Before March 19, 2026)
 

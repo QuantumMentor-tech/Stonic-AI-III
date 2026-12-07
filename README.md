@@ -1,6 +1,6 @@
-# Stonic AI Desktop App (`stonic_dsktp`)
+# Cortexa Desktop App (`cortexa`)
 
-Stonic AI is a desktop assistant built with **Electron**, **React**, **TypeScript**, **Vite**, and **TailwindCSS**, supporting multi-provider AI chat & voice (Gemini Live, OpenAI, OpenRouter, Groq, Kimi), browser & desktop automation, wake-word detection, and an extensible skills/sub-agent system.
+Cortexa is a desktop assistant built with **Electron**, **React**, **TypeScript**, **Vite**, and **TailwindCSS**, supporting multi-provider AI chat & voice (Gemini Live, OpenAI, OpenRouter, Groq, Kimi), browser & desktop automation, wake-word detection, and an extensible skills/sub-agent system.
 
 ## Project Structure
 

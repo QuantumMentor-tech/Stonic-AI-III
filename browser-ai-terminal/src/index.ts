@@ -126,7 +126,7 @@ function showStartupDashboard(): void {
   ];
 
   console.log('');
-  console.log(panel('Stonic Control Deck', overview));
+  console.log(panel('Cortexa Control Deck', overview));
   console.log(panel('Quick Commands', formatCommands()));
   console.log('');
 }

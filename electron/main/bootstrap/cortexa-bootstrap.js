@@ -1,15 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 
-function getStonicBootstrapDir(app) {
+function getCortexaBootstrapDir(app) {
   return path.join(app.getPath('documents'), 'Cortexa Data', '.cortexa');
 }
 
-function getStonicMemoryDir(app) {
-  return path.join(getStonicBootstrapDir(app), 'memory');
+function getCortexaMemoryDir(app) {
+  return path.join(getCortexaBootstrapDir(app), 'memory');
 }
 
-function ensureStonicDirectories(app) {
+function ensureCortexaDirectories(app) {
   try {
     const notesPath = path.join(app.getPath('documents'), 'Cortexa Data');
     if (!fs.existsSync(notesPath)) {
@@ -17,13 +17,13 @@ function ensureStonicDirectories(app) {
       console.log('Created Cortexa Data directory:', notesPath);
     }
 
-    const stonicDir = getStonicBootstrapDir(app);
-    const memoryDir = getStonicMemoryDir(app);
+    const cortexaDir = getCortexaBootstrapDir(app);
+    const memoryDir = getCortexaMemoryDir(app);
 
-    if (!fs.existsSync(stonicDir)) fs.mkdirSync(stonicDir, { recursive: true });
+    if (!fs.existsSync(cortexaDir)) fs.mkdirSync(cortexaDir, { recursive: true });
     if (!fs.existsSync(memoryDir)) fs.mkdirSync(memoryDir, { recursive: true });
 
-    const userMdPath = path.join(stonicDir, 'USER.md');
+    const userMdPath = path.join(cortexaDir, 'USER.md');
     if (!fs.existsSync(userMdPath)) {
       fs.writeFileSync(
         userMdPath,
@@ -33,7 +33,7 @@ function ensureStonicDirectories(app) {
       console.log('[Bootstrap] Created default USER.md');
     }
 
-    const memoryMdPath = path.join(stonicDir, 'MEMORY.md');
+    const memoryMdPath = path.join(cortexaDir, 'MEMORY.md');
     if (!fs.existsSync(memoryMdPath)) {
       fs.writeFileSync(
         memoryMdPath,
@@ -43,7 +43,7 @@ function ensureStonicDirectories(app) {
       console.log('[Bootstrap] Created default MEMORY.md');
     }
 
-    console.log('[Bootstrap] .cortexa/ directory ready:', stonicDir);
+    console.log('[Bootstrap] .cortexa/ directory ready:', cortexaDir);
     return notesPath;
   } catch (error) {
     console.error('Failed to create Cortexa directories:', error);
@@ -52,7 +52,7 @@ function ensureStonicDirectories(app) {
 }
 
 module.exports = {
-  ensureStonicDirectories,
-  getStonicBootstrapDir,
-  getStonicMemoryDir,
+  ensureCortexaDirectories,
+  getCortexaBootstrapDir,
+  getCortexaMemoryDir,
 };
