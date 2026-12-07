@@ -138,8 +138,8 @@ Exposes `window.electronAPI`:
 
 ### 2. Configuration (`src/config/`)
 - `models-config.ts`:
-  - `MAIN_ASSISTANT_MODEL_ID = 'gemini-3.1-flash-live-preview'` (32,768 tokens)
-  - `CHILD_AGENT_MODEL_ID = 'gemini-3-flash-preview'` (256,000 tokens)
+  - `MAIN_ASSISTANT_MODEL_ID = 'gemini-3.8-live'` (131,072 tokens, GA live multimodal)
+  - `CHILD_AGENT_MODEL_ID = 'gemini-3.5-flash'` (1,048,576 tokens, fast Flash + typed-chat fallback)
 - `gemini-config.ts`: Exports `getVoiceTools`, `getVoiceSystemInstruction`, `getChatSystemInstruction`, `getActiveTools`, and `getDelegationSystemInstruction` (includes `EXPLORE-FIRST PROTOCOL` and `SKILL PLAYBOOK` rules for `CORTEXA Worker`).
 - `voice-assistant-mode.ts`: `VoiceAssistantMode = 'unified'`
 - `voice-assistant-config.ts` & `voice-assistant-prompts.ts`: Unified voice assistant prompt & tool wiring.
@@ -165,7 +165,7 @@ Exposes `window.electronAPI`:
 - `useTextAgent.ts` (840 lines) + `src/hooks/text-agent/` (`types.ts`, `utils.ts`): Multi-turn text agent supporting Google Gemini and OpenAI Responses APIs with retry, timeout, and step streaming.
 - `executeDelegation.ts` (633 lines): Child-agent execution loop (`MAX_TURNS = 50`, `DELEGATION_TIMEOUT_MS = 1800000`) with parent-facing summary/handoff formatting.
 - `useAudio.ts`, `useZoom.ts`
-- `src/lib/`: `background-agent-gateway.ts` (in-memory pub/sub run registry), `voice-delegation-manager.ts` (concurrency limit `MAX_CONCURRENT_VOICE_DELEGATIONS = 2`, task fingerprinting/locking), `agent-utils.ts`, `audio-helpers.ts`, `audio-player.ts`, `audio-utils.ts`, `dashboard.ts`, `genai.ts`, `token-utils.ts`.
+- `src/lib/`: `background-agent-gateway.ts` (in-memory pub/sub run registry), `voice-delegation-manager.ts` (concurrency limit `MAX_CONCURRENT_VOICE_DELEGATIONS = 2`, task fingerprinting/locking), `live-error-classifier.ts` (error classification, key redaction, exponential backoff), `gemini-models-service.ts` (live Models API fetch & stale-model migration), `agent-utils.ts`, `audio-helpers.ts`, `audio-player.ts`, `audio-utils.ts`, `dashboard.ts`, `genai.ts`, `token-utils.ts`.
 
 ### 5. UI Components (`src/components/`)
 - **Layout (`src/components/layout/`):** `MainLayout.tsx`, `Navbar.tsx`, `LeftSidebar.tsx`, `CenterPanel.tsx`, `RightPanel.tsx`, `RadarMap.tsx`

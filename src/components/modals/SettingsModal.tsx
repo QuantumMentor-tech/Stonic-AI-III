@@ -1,15 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { X, Key, BookOpen, CheckCircle2, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { X, Key, BookOpen, CheckCircle2, Sparkles, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useAudio } from '../../hooks/useAudio';
 import {
-  MODEL_SLOTS,
+  CURATED_CHILD_MODELS,
+  CURATED_MAIN_MODELS,
   MAIN_ASSISTANT_MODEL_ID,
   CHILD_AGENT_MODEL_ID,
+  ModelMetadata,
 } from '../../config/models-config';
 import {
   CHILD_AGENT_STORAGE_KEY,
   MAIN_ASSISTANT_STORAGE_KEY,
 } from '../../hooks/app-logic/useModelManager';
+import {
+  fetchAvailableGeminiModels,
+  validateOrMigrateModelSelection,
+} from '../../lib/gemini-models-service';
 
 export type SettingsSection = 'api' | 'guide';
 
@@ -24,6 +30,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
   const [geminiKey, setGeminiKey] = useState('');
   const [mainAssistantModel, setMainAssistantModel] = useState(MAIN_ASSISTANT_MODEL_ID);
   const [childAgentModel, setChildAgentModel] = useState(CHILD_AGENT_MODEL_ID);
+  const [mainOptions, setMainOptions] = useState<ModelMetadata[]>(CURATED_MAIN_MODELS);
+  const [childOptions, setChildOptions] = useState<ModelMetadata[]>(CURATED_CHILD_MODELS);
+  const [isRefreshingModels, setIsRefreshingModels] = useState(false);
+  const [modelsFromApi, setModelsFromApi] = useState(false);
+  const [modelsNotice, setModelsNotice] = useState<string | null>(null);
   // Voice mode is now always 'unified' — no state needed
   const [geminiVoice, setGeminiVoice] = useState('Charon');
   const [isSaving, setIsSaving] = useState(false);
@@ -37,10 +48,52 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
     setActiveSection(initialSection === 'guide' ? 'guide' : 'api');
   }, [initialSection, isOpen]);
 
+  const refreshModelList = useCallback(async (explicitKey?: string) => {
+    setIsRefreshingModels(true);
+    try {
+      const keyToUse = explicitKey !== undefined
+        ? explicitKey
+        : (await electronAPI.invoke('get-gemini-token')) || '';
+      const result = await fetchAvailableGeminiModels(keyToUse);
+      setMainOptions(result.mainAssistant);
+      setChildOptions(result.childAgent);
+      setModelsFromApi(result.fromApi);
+
+      const notices: string[] = [];
+      if (result.error) notices.push(result.error);
+
+      if (result.fromApi) {
+        const currentMain = localStorage.getItem(MAIN_ASSISTANT_STORAGE_KEY) || mainAssistantModel;
+        const mainCheck = validateOrMigrateModelSelection(currentMain, result.mainAssistant, MAIN_ASSISTANT_MODEL_ID);
+        if (mainCheck.migratedFrom) {
+          setMainAssistantModel(mainCheck.modelId);
+          localStorage.setItem(MAIN_ASSISTANT_STORAGE_KEY, mainCheck.modelId);
+          if (mainCheck.reason) notices.push(`Main: ${mainCheck.reason}`);
+        }
+
+        const currentChild = localStorage.getItem(CHILD_AGENT_STORAGE_KEY) || childAgentModel;
+        const childCheck = validateOrMigrateModelSelection(currentChild, result.childAgent, CHILD_AGENT_MODEL_ID);
+        if (childCheck.migratedFrom) {
+          setChildAgentModel(childCheck.modelId);
+          localStorage.setItem(CHILD_AGENT_STORAGE_KEY, childCheck.modelId);
+          if (childCheck.reason) notices.push(`Child: ${childCheck.reason}`);
+        }
+      }
+
+      setModelsNotice(notices.length > 0 ? notices.join(' ') : null);
+    } finally {
+      setIsRefreshingModels(false);
+    }
+  }, [electronAPI, mainAssistantModel, childAgentModel]);
+
   useEffect(() => {
     if (!isOpen) return;
 
-    electronAPI.invoke('get-gemini-token').then((key: string) => setGeminiKey(key || ''));
+    electronAPI.invoke('get-gemini-token').then((key: string) => {
+      const cleanKey = key || '';
+      setGeminiKey(cleanKey);
+      void refreshModelList(cleanKey);
+    });
     // Voice mode is now unified — no user selection needed
     setMainAssistantModel(localStorage.getItem(MAIN_ASSISTANT_STORAGE_KEY) || MAIN_ASSISTANT_MODEL_ID);
     setChildAgentModel(localStorage.getItem(CHILD_AGENT_STORAGE_KEY) || CHILD_AGENT_MODEL_ID);
@@ -64,6 +117,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
 
       if (results.every((result: boolean) => result === true)) {
         setMessage({ type: 'success', text: 'Configuration saved' });
+        await refreshModelList(geminiKey);
         window.dispatchEvent(new CustomEvent('cortexa-settings-updated'));
         window.setTimeout(() => setMessage(null), 3000);
       } else {
@@ -149,21 +203,43 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialS
                 </section>
 
                 <section className="space-y-4 pt-4 border-t border-white/5">
-                  <h3 className="text-sm font-medium text-white">Model Slots</h3>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-medium text-white">Model Slots</h3>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full border border-white/10 text-white/50 font-mono">
+                        {modelsFromApi ? 'Live Models API' : 'Offline Fallback'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { playClick(); void refreshModelList(geminiKey); }}
+                      disabled={isRefreshingModels}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 text-[11px] text-white/80 hover:bg-white/5 transition-colors disabled:opacity-50"
+                    >
+                      <RefreshCw size={12} className={isRefreshingModels ? 'animate-spin' : ''} />
+                      <span>{isRefreshingModels ? 'Refreshing...' : 'Refresh models'}</span>
+                    </button>
+                  </div>
+                  {modelsNotice && (
+                    <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 text-amber-200 text-[11px]">
+                      <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+                      <span>{modelsNotice}</span>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <ModelSlotCard
                       title="Main Assistant"
-                      description="All voice AI and right-side typed chat use this same live model."
+                      description="Live voice assistant (typed chat falls back to Child Agent if Live is unavailable)."
                       value={mainAssistantModel}
                       onChange={setMainAssistantModel}
-                      options={MODEL_SLOTS.mainAssistant}
+                      options={mainOptions}
                     />
                     <ModelSlotCard
                       title="Child Agent"
-                      description="Background delegated tasks use this dedicated worker model only."
+                      description="Background delegated tasks and typed-chat fallback use this fast text model."
                       value={childAgentModel}
                       onChange={setChildAgentModel}
-                      options={MODEL_SLOTS.childAgent}
+                      options={childOptions}
                     />
                   </div>
                 </section>
@@ -265,29 +341,39 @@ const ModelSlotCard: React.FC<{
   description: string;
   value: string;
   onChange: (value: string) => void;
-  options: ReadonlyArray<{ id: string; name: string; description: string }>;
-}> = ({ title, description, value, onChange, options }) => (
-  <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] space-y-4">
-    <div>
-      <h4 className="text-xs font-medium text-white/90">{title}</h4>
-      <p className="text-[10px] text-white/40 mt-1">{description}</p>
+  options: ReadonlyArray<{ id: string; name: string; description: string; recommended?: boolean }>;
+}> = ({ title, description, value, onChange, options }) => {
+  const selected = options.find((option) => option.id === value);
+  return (
+    <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] space-y-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h4 className="text-xs font-medium text-white/90">{title}</h4>
+          <p className="text-[10px] text-white/40 mt-1">{description}</p>
+        </div>
+        {selected?.recommended && (
+          <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Recommended
+          </span>
+        )}
+      </div>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full bg-transparent border border-white/10 rounded-lg px-3 py-2 text-white text-xs font-mono focus:outline-none focus:border-white/30 focus:bg-white/[0.03] transition-all"
+      >
+        {options.map((option) => (
+          <option key={option.id} value={option.id} className="bg-[#0a0a0a]">
+            {option.recommended ? `${option.name} [Recommended]` : option.name}
+          </option>
+        ))}
+      </select>
+      <p className="text-[10px] text-white/30 leading-relaxed">
+        {selected?.description}
+      </p>
     </div>
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full bg-transparent border border-white/10 rounded-lg px-3 py-2 text-white text-xs font-mono focus:outline-none focus:border-white/30 focus:bg-white/[0.03] transition-all"
-    >
-      {options.map((option) => (
-        <option key={option.id} value={option.id} className="bg-[#0a0a0a]">
-          {option.name}
-        </option>
-      ))}
-    </select>
-    <p className="text-[10px] text-white/30 leading-relaxed">
-      {options.find((option) => option.id === value)?.description}
-    </p>
-  </div>
-);
+  );
+};
 
 const GuideStep: React.FC<{ title: string; content: string }> = ({ title, content }) => (
   <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors space-y-1.5">
