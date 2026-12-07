@@ -46,7 +46,7 @@
 | `electron/` | Electron main process, preload bridge, IPC handlers, services, PWA, core skills |
 | `public/` | Static assets (`logo.png`, `audio-processor-worklet.js`, `admin/index.html`, `public/audio/*.wav`) |
 | `audio/` | Root WAV sound effects (`access_granted.wav`, `action.wav`, `alert.wav`, `apperance_loading.wav`, `button.wav`, `hover.wav`, `hover_button.wav`, `initialize.wav`, `loading.wav`, `mic.wav`, `trading.wav`, `websearch.wav`) |
-| `scripts/` | `download-browser.js`, `generate-keys.js` (Supabase license key generator), `apply-logo.js` (multi-res `.ico` and PNG icon generator) |
+| `scripts/` | `download-browser.js`, `generate-keys.js` (Supabase license key generator), `apply-logo.js` (multi-res `.ico` and PNG icon generator), `check-re-tools.ps1` (read-only detector for `rea`, `craft-anything-cli`, optional native engines, and coding agents) |
 | `bin/` | `cloudflared.exe` tunnel binary |
 | `browsers/` | Local Playwright Chromium binaries (bundled as `extraResources` in `electron-builder.yml`) |
 | `browser-ai-terminal/` | Standalone TypeScript CLI AI browser agent (`@google/genai` + `playwright`) |
@@ -121,7 +121,10 @@ Exposes `window.electronAPI`:
 
 ### 6. PWA & Core Skills
 - `electron/pwa/`: `index.html`, `app.js`, `style.css`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `logo.png` — mobile web bridge UI ("Cortexa Remote").
-- `electron/skills/core/browser-file-upload/SKILL.md` — built-in core skill playbook.
+- `electron/skills/core/`:
+  - `browser-file-upload/SKILL.md` — built-in browser file upload playbook
+  - `reverse-engineer-anything/SKILL.md` — REA CLI inspection skill (`rea-agents@7.0.0`, installed globally)
+  - `craft-anything/SKILL.md` — Craft Anything CLI skill (`craft-anything-cli 0.6.1`, installed under `%LOCALAPPDATA%\Cortexa\tools\craft-anything\0.6.1\`)
 
 ---
 
