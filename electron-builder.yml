@@ -8,7 +8,6 @@ files:
   - electron/**/*
   - package.json
   - .env.example
-  - audio/**/*
   - public/**/*
 win:
   target:
@@ -34,8 +33,6 @@ extraResources:
     to: public
   - from: wake_word_bg.py
     to: wake_word_bg.py
-  - from: stt_test.py
-    to: stt_test.py
   - from: browsers
     to: browsers
     filter: "**/*"
