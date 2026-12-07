@@ -21,6 +21,7 @@ win:
   icon: build/icon.ico
   publisherName: Inventor Usman
   verifyUpdateCodeSignature: false
+  signAndEditExecutable: false
 
 
 nsis:
@@ -33,8 +34,6 @@ extraMetadata:
 extraResources:
   - from: .env.example
     to: .env.example
-  - from: audio
-    to: audio
   - from: public
     to: public
   - from: wake_word_bg.py
