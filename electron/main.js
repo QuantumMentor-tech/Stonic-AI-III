@@ -22,6 +22,8 @@ app.setName('Cortexa');
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.stonic.dsktp');
 }
+// Run legacy data migration BEFORE Chromium initializes userData (Cache, Local Storage, SingleInstanceLock)
+migrateLegacyData(app);
 
 let wakeWordProcess = null;
 
@@ -104,13 +106,48 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    console.log('[Main] ready-to-show fired, showing mainWindow');
     mainWindow.maximize();
     mainWindow.show();
     mainWindow.focus();
   });
 
+  // Fallback: ensure window becomes visible even if ready-to-show is delayed
+  setTimeout(() => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
+      console.log('[Main] Fallback show triggered');
+      mainWindow.maximize();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  }, 3000);
+
+  mainWindow.webContents.on('did-start-loading', () => {
+    console.log('[Main] did-start-loading');
+  });
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    console.log('[Main] did-finish-load:', mainWindow.webContents.getURL());
+    if (!mainWindow.isVisible()) {
+      mainWindow.maximize();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    console.error(`[Main] Window failed to load (${errorCode}): ${errorDescription} -> ${validatedURL}`);
+    if (process.env.NODE_ENV === 'development' && validatedURL.includes('localhost:5173')) {
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.loadURL('http://127.0.0.1:5173');
+        }
+      }, 1000);
+    }
+  });
+
   if (process.env.NODE_ENV === 'development') {
-    mainWindow.loadURL('http://localhost:5173');
+    mainWindow.loadURL('http://127.0.0.1:5173');
   } else {
     // PRODUCTION: Serve via local HTTP server (YouTube blocks file:// embeds)
     startProductionServer().then(port => {
@@ -977,7 +1014,6 @@ if (!gotTheLock) {
 
   // Create myWindow, load the rest of the app, etc...
   app.whenReady().then(() => {
-    migrateLegacyData(app);
     const { session } = require('electron');
     setupPermissions(session);
 

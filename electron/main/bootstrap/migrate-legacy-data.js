@@ -79,7 +79,7 @@ function migrateLegacyData(app) {
       (candidate) => candidate !== newUserData && !isDirEmptyOrMissing(candidate)
     );
 
-    if (legacyUserData && isDirEmptyOrMissing(newUserData)) {
+    if (legacyUserData) {
       console.log(`[Migration] Copying legacy userData from "${legacyUserData}" to "${newUserData}"...`);
       const stats = copyDirSafe(legacyUserData, newUserData);
       summary.userDataMigrated = true;
