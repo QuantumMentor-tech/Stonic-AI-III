@@ -8,6 +8,7 @@ import UserProfileModal from './components/modals/UserProfileModal';
 import DashboardSettingsModal from './components/modals/DashboardSettingsModal';
 import SettingsModal from './components/modals/SettingsModal';
 import SkillsManager from './components/SkillsManager';
+import SoulManager from './components/SoulManager';
 import LoadingScreen from './components/modules/LoadingScreen';
 import YouTubePlayer from './components/modules/YouTubePlayer';
 import EmbeddedBrowser from './components/modules/EmbeddedBrowser';
@@ -81,6 +82,7 @@ function App() {
     } = useAppLogic();
 
     const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
+    const [isSoulModalOpen, setIsSoulModalOpen] = useState(false);
 
     const svgContainerRef = useRef<HTMLDivElement>(null);
     const circleRef = useRef<HTMLDivElement>(null);
@@ -178,6 +180,11 @@ function App() {
                     isOpen={isSkillsModalOpen}
                     onClose={() => setIsSkillsModalOpen(false)}
                 />
+                <SoulManager
+                    isOpen={isSoulModalOpen}
+                    onClose={() => setIsSoulModalOpen(false)}
+                    isVoiceConnected={status === 'CONNECTED'}
+                />
 
                 <main className="flex-1 flex overflow-hidden z-10 relative bg-transparent gap-2 md:gap-4 h-full w-full">
                     {/* 1. Left Sidebar */}
@@ -221,6 +228,7 @@ function App() {
                             setIsHistoryModalOpen={setIsHistoryModalOpen}
                             setIsSettingsModalOpen={setIsSettingsModalOpen}
                             playClick={playClick}
+                            setIsSoulModalOpen={setIsSoulModalOpen}
                             setIsSkillsModalOpen={setIsSkillsModalOpen}
                             generatedImage={generatedImage}
                             generatedDiagram={generatedDiagram}

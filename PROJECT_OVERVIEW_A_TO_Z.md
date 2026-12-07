@@ -92,7 +92,8 @@ Exposes `window.electronAPI`:
 - `electron/main/shared/paths.js`: `createPaths(app)` returning all `userData` JSON file paths and `Documents/Cortexa_Vault`.
 
 ### 4. Domain IPC Modules (`electron/main/ipc/`)
-- `index.js`: Registers `registerSystemHandlers()` and `registerSkillsHandlers()`.
+- `index.js`: Registers `registerSystemHandlers()`, `registerSkillsHandlers()`, `registerSoulHandlers()`, and `registerWhatsappHandlers()`.
+- `soul-handlers.js`: `read-soul`, `write-soul`, `reset-soul`, `export-soul`, `import-soul` — manages `Documents/Cortexa Data/.cortexa/SOUL.md` with atomic writes, `.bak` backup, 8 KB cap, control-char stripping, and corrupt recovery.
 - `system-handlers.js` (617 lines):
   - `get-openrouter-models`
   - `system-fs-op` (with relative/template path resolution into `Documents/Cortexa Data`)
@@ -163,6 +164,7 @@ Exposes `window.electronAPI`:
 - `useAppLogic.ts` (945 lines): Central state coordinator composing `useMemoryVault.ts` and `useModelManager.ts`.
 - `useGeminiLive.ts` (1,142 lines) + `src/hooks/gemini-live/` (`connectGemini.ts`, `connectTypes.ts`, `constants.ts`, `utils.ts`): Live audio/WebSocket session, token budgeting, bootstrap turn injection, and delegation completion feedback.
 - `useTextAgent.ts` (840 lines) + `src/hooks/text-agent/` (`types.ts`, `utils.ts`): Multi-turn text agent supporting Google Gemini and OpenAI Responses APIs with retry, timeout, and step streaming.
+- `src/services/soul/buildSoulPrompt.ts`: Parses/serializes `SOUL.md` YAML frontmatter + sections, provides 6 presets (`balanced`, `concise-coder`, `warm-companion`, `strict-analyst`, `witty-partner`, `executive-brief`), and compiles bounded `voice` / `text` / `delegate` Soul prompt blocks with a companion slot and safety reminder.
 - `executeDelegation.ts` (633 lines): Child-agent execution loop (`MAX_TURNS = 50`, `DELEGATION_TIMEOUT_MS = 1800000`) with parent-facing summary/handoff formatting.
 - `useAudio.ts`, `useZoom.ts`
 - `src/lib/`: `background-agent-gateway.ts` (in-memory pub/sub run registry), `voice-delegation-manager.ts` (concurrency limit `MAX_CONCURRENT_VOICE_DELEGATIONS = 2`, task fingerprinting/locking), `live-error-classifier.ts` (error classification, key redaction, exponential backoff), `gemini-models-service.ts` (live Models API fetch & stale-model migration), `agent-utils.ts`, `audio-helpers.ts`, `audio-player.ts`, `audio-utils.ts`, `dashboard.ts`, `genai.ts`, `token-utils.ts`.
@@ -172,7 +174,7 @@ Exposes `window.electronAPI`:
 - **Dashboard (`src/components/dashboard/`):** `SubAgentsPanelNew.tsx`, `TopControls.tsx`, `VisualHubPanel.tsx`
 - **Modals (`src/components/modals/`):** `ContactsModal.tsx`, `DashboardSettingsModal.tsx`, `HistoryModal.tsx`, `MemoryModal.tsx`, `SecretKeyModal.tsx`, `SettingsModal.tsx`, `UserProfileModal.tsx`
 - **Modules (`src/components/modules/`):** `ActionBlock.tsx`, `AgentActionDetails.tsx`, `AIGlobePortal.tsx`, `BackgroundAgentsIndicator.tsx`, `ChatMessageSteps.tsx`, `EmbeddedBrowser.tsx`, `FolderExplorer.tsx`, `LoadingScreen.tsx`, `MarkdownWorkspace.tsx`, `NotesSection.tsx`, `SidebarLeft.tsx`, `SidebarRight.tsx`, `SidebarRightHistory.tsx`, `StatusChip.tsx`, `SubAgentsPanel.tsx`, `SystemConnections.tsx`, `SystemControls.tsx`, `TasksSection.tsx`, `TasksWorkspace.tsx`, `ThinkingBlock.tsx`, `VisualHub.tsx`, `YouTubePlayer.tsx`, plus `settings/` (`ApiKeysSection.tsx`, `GeneralSection.tsx`, `MicrophoneSection.tsx`, `SettingsUIComponents.tsx`) and `sidebar-right/` (`ChatContextBar.tsx`, `ChatInputBox.tsx`, `ChatMessageList.tsx`).
-- **Voice & Visuals:** `voice/AICore.tsx`, `voice/TranscriptTerminal.tsx`, `ui/HolographicCard.tsx`, `ui/NeonButton.tsx`, `DotGlobe.tsx`, `LogTerminal.tsx`, `ParticleSphere.tsx`, `SkillsManager.tsx`, `TodayHeadlines.tsx`, `Transcript.tsx`, `VoiceOrb.tsx`.
+- **Voice & Visuals:** `voice/AICore.tsx`, `voice/TranscriptTerminal.tsx`, `ui/HolographicCard.tsx`, `ui/NeonButton.tsx`, `DotGlobe.tsx`, `LogTerminal.tsx`, `ParticleSphere.tsx`, `SkillsManager.tsx`, `SoulManager.tsx`, `TodayHeadlines.tsx`, `Transcript.tsx`, `VoiceOrb.tsx`.
 
 ---
 

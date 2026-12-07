@@ -45,7 +45,8 @@ export const getVoiceAssistantPrompt = (
   _memories: any[] = [],
   skills: Array<{ name: string; description: string }> = [],
   bootstrapContent?: BootstrapContent,
-  recentHistory = ''
+  recentHistory = '',
+  soulBlock = ''
 ) => {
   const resolvedNotesPath = verifiedNotesPath || 'path_not_loaded';
   const pathStatus = resolvedNotesPath === 'path_not_loaded'
@@ -122,5 +123,5 @@ ${pathStatus}
 - Long details in chat. Voice stays brief.
 - Tool results are auto-compressed. Treat browser snapshots and extracts as summaries.
 ${skillsBlock}
-${buildBootstrapReferenceBlock(bootstrapContent)}
+${soulBlock ? `\n${soulBlock}\n` : ''}${buildBootstrapReferenceBlock(bootstrapContent)}
 ${recentHistory ? `\n## RECENT CONVERSATION\n${recentHistory}` : ''}`;};

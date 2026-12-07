@@ -22,6 +22,7 @@ type VoicePromptArgs = {
     dailyLogYesterday?: string;
     todayDate?: string;
   };
+  soulBlock?: string;
 };
 
 export const getVoiceAssistantTools = (_mode?: VoiceAssistantMode) => {
@@ -40,7 +41,8 @@ export const getVoiceAssistantSystemInstruction = (
     args.memories,
     args.skills,
     args.bootstrapContent,
-    args.recentHistory
+    args.recentHistory,
+    args.soulBlock || ''
   );
 };
 

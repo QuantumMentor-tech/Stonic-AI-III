@@ -3,6 +3,7 @@ import { Brain, Ghost, BookOpen, Settings } from 'lucide-react';
 
 interface TopControlsProps {
     setIsMemoryModalOpen: (open: boolean) => void;
+    setIsSoulModalOpen?: (open: boolean) => void;
     setIsSkillsModalOpen?: (open: boolean) => void;
     setIsSettingsModalOpen: (open: boolean) => void;
     playClick: () => void;
@@ -32,6 +33,7 @@ interface PathInfo {
 
 const TopControls: React.FC<TopControlsProps> = ({
     setIsMemoryModalOpen,
+    setIsSoulModalOpen,
     setIsSkillsModalOpen,
     setIsSettingsModalOpen,
     playClick,
@@ -102,7 +104,7 @@ const TopControls: React.FC<TopControlsProps> = ({
 
     const handlers = [
         () => { playClick(); setIsMemoryModalOpen(true); },
-        () => { playClick(); },
+        () => { playClick(); if (setIsSoulModalOpen) setIsSoulModalOpen(true); },
         () => { playClick(); if (setIsSkillsModalOpen) setIsSkillsModalOpen(true); },
         () => { playClick(); setIsSettingsModalOpen(true); },
     ];

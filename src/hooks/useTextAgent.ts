@@ -6,6 +6,7 @@ import { dispatchToolCall } from '../ai-tools/dispatcher';
 import { stripInternalToolFields } from '../ai-tools/guardrails';
 import { Message, MessageStep, MessageStepType, ToolTrace } from '../types';
 import { pruneHistoryByTokens } from '../lib/token-utils';
+import { buildSoulPrompt } from '../services/soul/buildSoulPrompt';
 
 // Modular sub-modules
 import { SupportedChatProvider, UseTextAgentProps } from './text-agent/types';
@@ -156,6 +157,14 @@ export const useTextAgent = ({
                 }
             } catch (e) { /* bootstrap files are optional — don't block AI */ }
 
+            let soulBlock = '';
+            try {
+                const soulRes = await electronAPI.invoke('read-soul');
+                if (soulRes?.raw) {
+                    soulBlock = buildSoulPrompt(soulRes.raw, 'text');
+                }
+            } catch (e) { /* Soul is optional */ }
+
             const systemInstruction = getChatSystemInstruction(
                 userProfile,
                 [],
@@ -163,7 +172,9 @@ export const useTextAgent = ({
                 markdownNotesPath,
                 memories,
                 skillsMenu,
-                bootstrapContent
+                bootstrapContent,
+                '',
+                soulBlock
             );
             const contextMessages = pruneHistoryByTokens(messages, CHAT_CONTEXT_TOKEN_BUDGET, systemInstruction);
             const requestStartedAt = Date.now();

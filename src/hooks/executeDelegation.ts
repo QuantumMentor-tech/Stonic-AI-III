@@ -4,6 +4,7 @@ import { dispatchToolCall } from '../ai-tools/dispatcher';
 import { stripInternalToolFields } from '../ai-tools/guardrails';
 import { getActiveTools, getDelegationSystemInstruction } from '../config/gemini-config';
 import { updateActiveAgentRun } from '../lib/background-agent-gateway';
+import { buildSoulPrompt } from '../services/soul/buildSoulPrompt';
 import { Message, MessageStep, MessageStepType, ToolTrace } from '../types';
 import { SupportedChatProvider } from './text-agent/types';
 import {
@@ -217,12 +218,23 @@ export const executeDelegation = async (config: DelegationConfig): Promise<Deleg
         bootstrapContent = null;
     }
 
+    let soulBlock = '';
+    try {
+        const soulRes = await electronAPI.invoke('read-soul');
+        if (soulRes?.raw) {
+            soulBlock = buildSoulPrompt(soulRes.raw, 'delegate');
+        }
+    } catch {
+        soulBlock = '';
+    }
+
     const systemInstruction = getDelegationSystemInstruction(
         userProfile,
         markdownNotesPath,
         taskDescription,
         taskContext,
-        bootstrapContent
+        bootstrapContent,
+        soulBlock
     );
 
     const runnerCtx = {

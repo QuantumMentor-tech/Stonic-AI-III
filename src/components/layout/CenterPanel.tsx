@@ -30,6 +30,7 @@ interface CenterPanelProps {
     setIsHistoryModalOpen: (open: boolean) => void;
     setIsSettingsModalOpen: (open: boolean) => void;
     playClick: () => void;
+    setIsSoulModalOpen?: (open: boolean) => void;
     setIsSkillsModalOpen?: (open: boolean) => void;
     activeBackgroundRuns: ActiveBackgroundRun[];
     stopOpenRouterChat: (runId?: string) => void;
@@ -64,6 +65,7 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
     setIsMemoryModalOpen,
     setIsSettingsModalOpen,
     playClick,
+    setIsSoulModalOpen,
     setIsSkillsModalOpen,
     activeBackgroundRuns,
     stopOpenRouterChat,
@@ -94,6 +96,7 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
                     <div className="w-[150px] md:w-[220px] shrink-0 z-0 flex flex-col justify-center">
                         <TopControls
                             setIsMemoryModalOpen={setIsMemoryModalOpen}
+                            setIsSoulModalOpen={setIsSoulModalOpen}
                             setIsSkillsModalOpen={setIsSkillsModalOpen}
                             setIsSettingsModalOpen={setIsSettingsModalOpen}
                             playClick={playClick}

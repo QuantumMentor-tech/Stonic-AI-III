@@ -26,7 +26,8 @@ export const getDelegationSystemInstruction = (
   verifiedNotesPath: string = '',
   taskDescription: string,
   taskContext?: string,
-  bootstrapContent?: { user?: string; memory?: string }
+  bootstrapContent?: { user?: string; memory?: string },
+  soulBlock = ''
 ) => {
   const pathStatus = verifiedNotesPath && verifiedNotesPath !== 'path_not_loaded'
     ? `WORKSPACE: ${verifiedNotesPath}`
@@ -93,5 +94,5 @@ Before ANY file operation (read, move, copy, upload, rename, delete, edit, trans
 
 === CONTEXT ===
 ${pathStatus}
-${userContext}${memoryContext}`;
+${soulBlock ? `\n${soulBlock}\n` : ''}${userContext}${memoryContext}`;
 };

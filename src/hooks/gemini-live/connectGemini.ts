@@ -26,6 +26,7 @@ import {
 } from '../../config/voice-assistant-config';
 import { VoiceSessionBootstrapState } from '../../types/gemini-live';
 import { classifyLiveError, redactSensitiveKeys } from '../../lib/live-error-classifier';
+import { buildSoulPrompt } from '../../services/soul/buildSoulPrompt';
 
 const VOICE_BOOTSTRAP_AUDIO_GUARD_MS = 700;
 const SAFE_SETUP_RETRY_DELAY_MS = 900;
@@ -177,6 +178,14 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
         : (ctx.initialHistoryRef.current || []);
     const recentHistoryText = formatRecentHistoryForPrompt(recentMessagesForPrompt, 15, 8000);
 
+    let soulBlock = '';
+    try {
+        const soulRes = await electronAPI.invoke('read-soul');
+        if (soulRes?.raw) {
+            soulBlock = buildSoulPrompt(soulRes.raw, 'voice');
+        }
+    } catch { /* Soul is optional — fallback to default behavior */ }
+
     const config: any = {
         responseModalities: [Modality.AUDIO],
         mediaResolution: MediaResolution.MEDIA_RESOLUTION_LOW,
@@ -202,6 +211,7 @@ export const connectGemini = async (ctx: ConnectContext, sessionID: number): Pro
                 skills: enabledSkills,
                 recentHistory: recentHistoryText,
                 bootstrapContent: voiceBootstrapContent,
+                soulBlock,
             }
         ),
     };
