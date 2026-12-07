@@ -22,7 +22,7 @@ const QUERY_RECENT_CHAT_MAX_MESSAGES = 20;
 const QUERY_RECENT_CHAT_MAX_TOKENS = 8000;
 const USER_PROFILE_TEMPLATE = `# About You
 
-*Stonic learns about you over time and updates this file.*
+*Cortexa learns about you over time and updates this file.*
 
 - **Name:** 
 - **Preferred Language:** 
@@ -31,7 +31,7 @@ const USER_PROFILE_TEMPLATE = `# About You
 
 ## Context
 
-*(Projects, preferences, and things Stonic has learned about you.)*
+*(Projects, preferences, and things Cortexa has learned about you.)*
 `;
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -68,7 +68,7 @@ const extractUserProfileContext = (content: string) => {
 
 const replaceUserProfileContext = (content: string, nextContext: string) => {
   const normalizedContext = String(nextContext || '').trim();
-  const renderedContext = normalizedContext || '*(Projects, preferences, and things Stonic has learned about you.)*';
+  const renderedContext = normalizedContext || '*(Projects, preferences, and things Cortexa has learned about you.)*';
   if (/## Context\s*[\s\S]*$/.test(content)) {
     return content.replace(/## Context\s*[\s\S]*$/, `## Context\n\n${renderedContext}\n`);
   }
@@ -588,7 +588,7 @@ export const orchestrationExecutor: SkillExecutor = {
 
         try {
           const bootstrapFiles = await electronAPI.invoke('read-bootstrap-files');
-          const existingMemory = bootstrapFiles?.memory || '# Stonic Long-Term Memory\n\n---\n';
+          const existingMemory = bootstrapFiles?.memory || '# Cortexa Long-Term Memory\n\n---\n';
           const dateStr = new Date().toLocaleDateString();
           const newEntry = `- [${dateStr}] ${category ? `[${category}] ` : ''}${content}`;
           

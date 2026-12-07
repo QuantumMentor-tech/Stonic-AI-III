@@ -1,6 +1,6 @@
 """
-Stonic Wake Word Detector — Background Process
-Listens for "Stonic" (or similar sounding words) and emits JSON events to stdout.
+Cortexa Wake Word Detector — Background Process
+Listens for "Cortexa" (or similar sounding words) and emits JSON events to stdout.
 Spawned by Electron main.js as a child process.
 """
 
@@ -33,33 +33,34 @@ except ImportError:
 
 
 # ── Fuzzy Wake Word Matching ─────────────────────────────────────────────────
-# Google Speech API sometimes mis-hears "Stonic" as similar words.
+# Google Speech API sometimes mis-hears "Cortexa" as similar words.
 # We check if any word in the transcription is phonetically close.
 WAKE_WORD_VARIANTS = {
-    "stonic", "sonic", "tonic", "stonick", "stonik", "stdonic",
-    "iconic", "chronic", "bionic", "demonic",
-    "satanic", "stonics", "stonnick", "stink",
+    "cortexa", "kortexa", "cortex a", "cortexah",
+    "cortexta", "corteza", "kortex", "cortex",
 }
 
-# Primary check: word ends with "nic" or "nick" (catches most variants)
+# Primary check: phonetic match or multi-word "cortex a"
 def is_wake_word(word: str) -> bool:
     w = word.lower().strip()
     if w in WAKE_WORD_VARIANTS:
         return True
-    if w.endswith("nic") or w.endswith("nick"):
+    if w.endswith("texa") or w.endswith("teza"):
         return True
     return False
 
 
-def find_trigger_word(words: list) -> str | None:
-    """Find the trigger word from a list of words. Returns the word or None."""
+def find_trigger_word(words: list, full_text: str = "") -> str | None:
+    """Find the trigger word from a list of words or full transcript. Returns the trigger or None."""
+    if "cortex a" in full_text:
+        return "cortex a"
     for word in words:
         if is_wake_word(word):
             return word
     return None
 
 
-def listen_for_stonic():
+def listen_for_cortexa():
     r = sr.Recognizer()
     r.energy_threshold = 300
     r.dynamic_energy_threshold = True
@@ -71,7 +72,7 @@ def listen_for_stonic():
 
             r.adjust_for_ambient_noise(source, duration=0.5)
 
-            print(json.dumps({"type": "INFO", "msg": "STONIC Engine Active. Listening in background..."}))
+            print(json.dumps({"type": "INFO", "msg": "CORTEXA Engine Active. Listening in background..."}))
             sys.stdout.flush()
 
             while True:
@@ -80,7 +81,7 @@ def listen_for_stonic():
 
                     text = r.recognize_google(audio).lower()
                     words = text.split()
-                    trigger_word = find_trigger_word(words)
+                    trigger_word = find_trigger_word(words, text)
 
                     if trigger_word:
                         # Extract the command (everything after the trigger word)
@@ -115,6 +116,6 @@ def listen_for_stonic():
 
 if __name__ == "__main__":
     try:
-        listen_for_stonic()
+        listen_for_cortexa()
     except KeyboardInterrupt:
         sys.exit(0)

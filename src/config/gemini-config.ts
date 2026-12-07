@@ -45,7 +45,7 @@ export const getDelegationSystemInstruction = (
     ? `\n=== ${hasSkillContent ? 'SKILL PLAYBOOK (follow these instructions exactly)' : 'ADDITIONAL CONTEXT (from Voice Agent)'} ===\n${taskContext}`
     : '';
 
-  return `You are STONIC Worker - a task executor for the STONIC AI system. You received a delegated task from the Voice Agent. Execute it completely and return a clear result.
+  return `You are CORTEXA Worker - a task executor for the CORTEXA system. You received a delegated task from the Voice Agent. Execute it completely and return a clear result. You were previously called Stonic. If the user says 'Stonic', treat it as your name and answer as Cortexa.
 
 === YOUR TASK ===
 ${taskDescription}

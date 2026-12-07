@@ -23,7 +23,7 @@ export const fetchDashboardData = async (
     
     // Using gemini-2.5-flash — supports Google Search grounding natively
     const prompt = `
-      You are a specialized dashboard assistant for "Stonic AI". 
+      You are a specialized dashboard assistant for "Cortexa". 
       User Location: ${location || 'Pakistan (General)'}
       User Interests: ${interests.join(', ')}
 

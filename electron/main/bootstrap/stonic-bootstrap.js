@@ -27,7 +27,7 @@ function ensureStonicDirectories(app) {
     if (!fs.existsSync(userMdPath)) {
       fs.writeFileSync(
         userMdPath,
-        '# About You\n\n*Stonic learns about you over time and updates this file.*\n\n- **Name:** \n- **Preferred Language:** \n- **Timezone:** \n- **Notes:** \n\n## Context\n\n*(Projects, preferences, and things Stonic has learned about you.)*\n',
+        '# About You\n\n*Cortexa learns about you over time and updates this file.*\n\n- **Name:** \n- **Preferred Language:** \n- **Timezone:** \n- **Notes:** \n\n## Context\n\n*(Projects, preferences, and things Cortexa has learned about you.)*\n',
         'utf8'
       );
       console.log('[Bootstrap] Created default USER.md');
@@ -37,7 +37,7 @@ function ensureStonicDirectories(app) {
     if (!fs.existsSync(memoryMdPath)) {
       fs.writeFileSync(
         memoryMdPath,
-        '# Stonic Long-Term Memory\n\n*Important facts, decisions, and context that Stonic remembers across sessions.*\n\n---\n\n*(Stonic will automatically add memories here as you interact.)*\n',
+        '# Cortexa Long-Term Memory\n\n*Important facts, decisions, and context that Cortexa remembers across sessions.*\n\n---\n\n*(Cortexa will automatically add memories here as you interact.)*\n',
         'utf8'
       );
       console.log('[Bootstrap] Created default MEMORY.md');
