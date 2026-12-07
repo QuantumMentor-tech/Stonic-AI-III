@@ -27,7 +27,7 @@ const LogTerminal: React.FC<LogTerminalProps> = ({ logs, className = '' }) => {
     };
 
     const getLogColor = (type: SystemLog['type'], message: string) => {
-        if (message.includes('STONIC SYSTEM')) return 'text-cyan-400 font-bold';
+        if (message.includes('CORTEXA SYSTEM')) return 'text-cyan-400 font-bold';
         if (message.includes('Task Finished')) return 'text-green-400 font-bold';
 
         switch (type) {
@@ -40,7 +40,7 @@ const LogTerminal: React.FC<LogTerminalProps> = ({ logs, className = '' }) => {
     };
 
     const getRowBg = (message: string) => {
-        if (message.includes('STONIC SYSTEM')) return 'bg-cyan-400/[0.03] border-y border-cyan-400/5 my-2';
+        if (message.includes('CORTEXA SYSTEM')) return 'bg-cyan-400/[0.03] border-y border-cyan-400/5 my-2';
         return '';
     };
 
@@ -120,7 +120,7 @@ const LogTerminal: React.FC<LogTerminalProps> = ({ logs, className = '' }) => {
                         <div className="w-1 h-1 bg-cyan-400 rounded-full animate-pulse"></div>
                     </div>
                     <div className="flex flex-col">
-                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/80">STONIC SYSTEM</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/80">CORTEXA SYSTEM</span>
                         <span className="text-[8px] font-bold text-white/20 uppercase tracking-widest">Awaiting Command...</span>
                     </div>
                 </div>

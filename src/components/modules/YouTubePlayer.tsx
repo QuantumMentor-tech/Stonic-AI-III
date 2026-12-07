@@ -57,7 +57,7 @@ const YouTubePlayer: React.FC<YouTubePlayerProps> = ({ videoId, onClose }) => {
                     <div className="h-4 w-px bg-white/10 mx-1" />
                     <span className="text-xs font-bold text-j-text-primary tracking-widest uppercase flex items-center gap-2">
                        <Play size={12} className="text-j-cyan fill-j-cyan" />
-                       Stonic Neural Player
+                       Cortexa Neural Player
                     </span>
                 </div>
 

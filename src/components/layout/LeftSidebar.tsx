@@ -4,7 +4,7 @@ import RadarMap from './RadarMap';
 const defaultNews = [
     {
         title: "Waiting for AI...",
-        description: "Ask Stonic to search for latest news and it will appear here automatically.",
+        description: "Ask Cortexa to search for latest news and it will appear here automatically.",
     },
 ];
 

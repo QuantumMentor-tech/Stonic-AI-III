@@ -48,7 +48,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ messages, messagesEnd
                                 {msg.role !== 'user' ? (
                                     <div className="flex items-center gap-2 px-1 opacity-40 group-hover:opacity-100 transition-opacity">
                                         <div className="w-1.5 h-1.5 rounded-full bg-j-cyan shadow-[0_0_8px_rgba(0,229,255,0.4)]"></div>
-                                        <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white">Stonic AI</span>
+                                        <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white">Cortexa</span>
                                     </div>
                                 ) : (
                                     <div className="flex items-center gap-2 px-1 opacity-20 group-hover:opacity-100 transition-opacity">

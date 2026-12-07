@@ -6,7 +6,7 @@ def live_stt():
     
     # Microphone setup
     with sr.Microphone() as source:
-        print("\n--- Stonic AI STT Test ---")
+        print("\n--- Cortexa STT Test ---")
         print("Boliye, main sun raha hoon... (Ctrl+C to stop)")
         
         # Background noise adjust karein

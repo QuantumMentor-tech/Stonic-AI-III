@@ -101,7 +101,7 @@ const SecretKeyModal: React.FC<SecretKeyModalProps> = ({ isOpen, onClose }) => {
 
                 <div className="px-10 py-5 bg-white/[0.01] border-t border-white/5">
                     <p className="text-[8px] text-white/10 text-center uppercase tracking-[0.3em] font-black">
-                        Secure Environment • Stonic OS
+                        Secure Environment • Cortexa OS
                     </p>
                 </div>
             </div>

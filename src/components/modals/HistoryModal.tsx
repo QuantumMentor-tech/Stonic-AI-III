@@ -48,7 +48,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({
                                     <div className="flex justify-between items-start gap-4">
                                         <div className="flex-1">
                                             <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${msg.role === 'user' ? 'text-j-cyan' : 'text-violet-400'}`}>
-                                                {msg.role === 'user' ? 'YOU' : 'STONIC'}
+                                                {msg.role === 'user' ? 'YOU' : 'CORTEXA'}
                                             </p>
                                             <p className="text-[11px] font-medium text-white/60 leading-relaxed italic line-clamp-2">
                                                 "{msg.text || (msg.parts && msg.parts.map((p: any) => p.text).join(' '))}"

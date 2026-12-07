@@ -1,7 +1,7 @@
 {
-    "name": "Stonic Remote",
-    "short_name": "Stonic",
-    "description": "Remotely control your Stonic Desktop AI",
+    "name": "Cortexa Remote",
+    "short_name": "Cortexa",
+    "description": "Remotely control your Cortexa Desktop AI",
     "start_url": "/",
     "display": "fullscreen",
     "background_color": "#0c0d10",

@@ -310,7 +310,7 @@ class StonicRemoteApp {
             this.showError('Transcription failed');
         } finally {
             this.setThinking(false);
-            if (this.thinkingIndicator) this.thinkingIndicator.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span> Stonic is analyzing...';
+            if (this.thinkingIndicator) this.thinkingIndicator.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span> Cortexa is analyzing...';
         }
     }
 
@@ -327,7 +327,7 @@ class StonicRemoteApp {
         const content = sender === 'ai' ? marked.parse(text) : `<p>${this.escapeHtml(text)}</p>`;
 
         messageDiv.innerHTML = `
-            <span class="message-label">${sender === 'user' ? 'Identity' : 'Stonic'}</span>
+            <span class="message-label">${sender === 'user' ? 'Identity' : 'Cortexa'}</span>
             <div class="message-bubble">${content}</div>
         `;
 

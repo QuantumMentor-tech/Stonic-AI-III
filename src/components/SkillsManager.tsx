@@ -78,7 +78,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ isOpen, onClose }) => {
             const result = await electronAPI.invoke('skills-save', {
                 name: formName.trim(),
                 description: formDescription.trim(),
-                author: selectedSkill?.author || 'Stonic AI',
+                author: selectedSkill?.author || 'Cortexa',
                 version: selectedSkill?.version || '1.0.0',
                 tags: selectedSkill?.tags || [],
                 content: formContent.trim(),

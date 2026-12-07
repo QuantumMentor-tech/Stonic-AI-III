@@ -85,7 +85,7 @@ function registerSkillsHandlers() {
               skills.push({
                 name: parsed.name,
                 description: parsed.description || '',
-                author: parsed.author || 'Stonic AI',
+                author: parsed.author || 'Cortexa',
                 version: parsed.version || '1.0.0',
                 tags: Array.isArray(parsed.tags) ? parsed.tags : [],
                 enabled,

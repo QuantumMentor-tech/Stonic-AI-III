@@ -149,7 +149,7 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
                                         }
                                     }
                                 }}
-                                placeholder="State a fact, preference, or rule for Stonic to remember..."
+                                placeholder="State a fact, preference, or rule for Cortexa to remember..."
                                 className="w-full min-h-[80px] bg-black/40 border border-white/10 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-j-cyan/50 focus:ring-1 focus:ring-j-cyan/50 transition-all placeholder:text-white/20 resize-none leading-relaxed"
                                 disabled={loading}
                             />
@@ -196,7 +196,7 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
                             <div className="h-full flex flex-col items-center justify-center text-center py-20">
                                 <Brain size={40} className="text-white/5 mb-4" />
                                 <p className="text-[10px] font-black text-white/10 uppercase tracking-[0.3em]">Memory is empty</p>
-                                <p className="text-[9px] text-white/5 mt-2">Ask Stonic to remember things — they'll appear here</p>
+                                <p className="text-[9px] text-white/5 mt-2">Ask Cortexa to remember things — they'll appear here</p>
                             </div>
                         )}
                     </div>

@@ -100,11 +100,11 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onFinished }) => {
                 <div className="mb-12 flex flex-col items-center group">
                     <img
                         src="logo.png"
-                        alt="Stonic Logo"
+                        alt="Cortexa Logo"
                         className="w-24 h-24 mb-6 object-contain rounded-2xl opacity-80 group-hover:opacity-100 transition-all duration-500"
                     />
-                    <h1 className="text-4xl font-bold tracking-[0.3em] text-white animate-glitch" data-text="STONIC">
-                        STONIC
+                    <h1 className="text-4xl font-bold tracking-[0.3em] text-white animate-glitch" data-text="CORTEXA">
+                        CORTEXA
                     </h1>
                     <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-[#00E5FF] to-transparent mt-4 opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>

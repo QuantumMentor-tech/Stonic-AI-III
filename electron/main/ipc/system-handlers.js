@@ -335,7 +335,7 @@ function registerSystemHandlers() {
 
   ipcMain.handle('save-image', async (_event, { base64Data }) => {
     try {
-      const filePath = path.join(app.getPath('downloads'), `stonic_ai_${Date.now()}.png`);
+      const filePath = path.join(app.getPath('downloads'), `cortexa_${Date.now()}.png`);
       const buffer = Buffer.from(base64Data.replace(/^data:image\/\w+;base64,/, ''), 'base64');
       fs.writeFileSync(filePath, buffer);
       return filePath;
@@ -462,7 +462,7 @@ function registerSystemHandlers() {
   ipcMain.handle('send-notification', async (_event, { title, body, icon }) => {
     try {
       const notification = new Notification({
-        title: title || 'Stonic AI',
+        title: title || 'Cortexa',
         body: body || '',
         icon: icon || undefined,
       });

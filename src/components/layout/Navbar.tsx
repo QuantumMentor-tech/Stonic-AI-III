@@ -26,7 +26,7 @@ const Navbar: React.FC = () => {
             >
                 <img
                     src="logo.png"
-                    alt="Stonic AI"
+                    alt="Cortexa"
                     className="w-[18px] h-[18px] object-contain opacity-90"
                     draggable={false}
                 />
@@ -34,7 +34,7 @@ const Navbar: React.FC = () => {
                     className="text-[13px] font-semibold tracking-wide"
                     style={{ color: 'rgba(255,255,255,0.82)', letterSpacing: '0.03em' }}
                 >
-                    Stonic AI
+                    Cortexa
                 </span>
             </div>
 

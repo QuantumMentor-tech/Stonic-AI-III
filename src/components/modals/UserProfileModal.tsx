@@ -59,7 +59,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             <textarea
                                 value={userProfile.bio}
                                 onChange={(e) => handleUpdateProfile('bio', e.target.value)}
-                                placeholder="Tell Stonic more about yourself..."
+                                placeholder="Tell Cortexa more about yourself..."
                                 rows={4}
                                 className="w-full bg-white/5 border border-white/5 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-white/20 focus:bg-white/[0.08] transition-all placeholder:text-white/10 resize-none no-scrollbar"
                             />

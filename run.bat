@@ -5,7 +5,7 @@ cd /d "%~dp0"
 :: Clear ELECTRON_RUN_AS_NODE in case launched from an Electron-based IDE
 set "ELECTRON_RUN_AS_NODE="
 
-echo Starting Stonic AI Desktop App...
+echo Starting Cortexa Desktop App...
 
 if not exist "node_modules" (
     echo Installing dependencies...
@@ -20,7 +20,7 @@ if not exist "node_modules" (
 call npm.cmd run electron:dev
 if errorlevel 1 (
     echo.
-    echo Stonic AI exited with an error.
+    echo Cortexa exited with an error.
     pause
     exit /b 1
 )

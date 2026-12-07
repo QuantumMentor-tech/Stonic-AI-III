@@ -102,7 +102,7 @@ const RadarMap = () => {
             <div className="flex items-center gap-2 mr-2 shrink-0">
                 <div className={`w-2 h-2 rounded-full animate-pulse shadow-[0_0_6px_currentColor] ${isLoading ? 'bg-yellow-400' : 'bg-j-cyan'}`} />
                 <span className="text-[10px] font-mono font-bold text-j-cyan tracking-[0.2em] uppercase">
-                    Stonic Browser
+                    Cortexa Browser
                 </span>
             </div>
 

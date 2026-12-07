@@ -6,7 +6,7 @@ const { spawnSync } = require('child_process');
 const axios = require('axios');
 const FormData = require('form-data');
 
-const BOT_SIGNATURE = '[STONIC_AI_BOT]';
+const BOT_SIGNATURE = '[CORTEXA_BOT]';
 
 class WhatsAppManager {
     constructor(mainWindow, app) {

@@ -67,7 +67,7 @@ const ContactsModal: React.FC<ContactsModalProps> = ({
                                 <Users size={24} className="text-j-cyan" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-white tracking-tight">Stonic Contacts</h2>
+                                <h2 className="text-xl font-bold text-white tracking-tight">Cortexa Contacts</h2>
                                 <p className="text-[10px] font-mono text-j-text-muted uppercase tracking-widest">WhatsApp Directory</p>
                             </div>
                         </div>
