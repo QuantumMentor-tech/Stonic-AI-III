@@ -13,7 +13,7 @@ files:
 win:
   target:
     - nsis
-  icon: public/logo.png
+  icon: build/icon.ico
   publisherName: Inventor Usman
   verifyUpdateCodeSignature: false
 
