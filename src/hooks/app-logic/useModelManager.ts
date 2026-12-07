@@ -7,8 +7,20 @@ import {
   MODEL_SLOTS,
 } from '../../config/models-config';
 
-export const MAIN_ASSISTANT_STORAGE_KEY = 'stonic_main_assistant_model';
-export const CHILD_AGENT_STORAGE_KEY = 'stonic_child_agent_model';
+const LEGACY_MAIN_ASSISTANT_STORAGE_KEY = 'stonic_main_assistant_model';
+const LEGACY_CHILD_AGENT_STORAGE_KEY = 'stonic_child_agent_model';
+export const MAIN_ASSISTANT_STORAGE_KEY = 'cortexa_main_assistant_model';
+export const CHILD_AGENT_STORAGE_KEY = 'cortexa_child_agent_model';
+
+const readStorageWithLegacyFallback = (newKey: string, legacyKey: string) => {
+  const current = localStorage.getItem(newKey);
+  if (current !== null) return current;
+  const legacy = localStorage.getItem(legacyKey);
+  if (legacy !== null) {
+    localStorage.setItem(newKey, legacy);
+  }
+  return legacy;
+};
 
 const normalizeModelSelection = (
   candidate: string | null,
@@ -19,7 +31,7 @@ const normalizeModelSelection = (
 export const useModelManager = () => {
   const [mainAssistantModel, setMainAssistantModel] = useState(() =>
     normalizeModelSelection(
-      localStorage.getItem(MAIN_ASSISTANT_STORAGE_KEY),
+      readStorageWithLegacyFallback(MAIN_ASSISTANT_STORAGE_KEY, LEGACY_MAIN_ASSISTANT_STORAGE_KEY),
       MODEL_SLOTS.mainAssistant.map((model) => model.id),
       MAIN_ASSISTANT_MODEL_ID
     )
@@ -27,7 +39,7 @@ export const useModelManager = () => {
 
   const [childAgentModel, setChildAgentModel] = useState(() =>
     normalizeModelSelection(
-      localStorage.getItem(CHILD_AGENT_STORAGE_KEY),
+      readStorageWithLegacyFallback(CHILD_AGENT_STORAGE_KEY, LEGACY_CHILD_AGENT_STORAGE_KEY),
       MODEL_SLOTS.childAgent.map((model) => model.id),
       CHILD_AGENT_MODEL_ID
     )

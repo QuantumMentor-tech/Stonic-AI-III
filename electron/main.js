@@ -14,7 +14,11 @@ const http = require('http');
 const WebSocket = require('ws');
 require('dotenv').config();
 const bootstrapHelpers = require('./main/bootstrap/stonic-bootstrap');
+const { migrateLegacyData } = require('./main/bootstrap/migrate-legacy-data');
 const { registerDomainHandlers } = require('./main/ipc');
+
+// Ensure consistent userData path (AppData/Roaming/Cortexa) in dev and production
+app.setName('Cortexa');
 
 let wakeWordProcess = null;
 
@@ -970,6 +974,7 @@ if (!gotTheLock) {
 
   // Create myWindow, load the rest of the app, etc...
   app.whenReady().then(() => {
+    migrateLegacyData(app);
     const { session } = require('electron');
     setupPermissions(session);
 

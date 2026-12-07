@@ -35,7 +35,8 @@ import {
 
 // Safely access electronAPI from window
 const electronAPI = (window as any).electronAPI;
-const ACTIVE_CHAT_STORAGE_KEY = 'stonic_active_chat_id';
+const LEGACY_ACTIVE_CHAT_STORAGE_KEY = 'stonic_active_chat_id';
+const ACTIVE_CHAT_STORAGE_KEY = 'cortexa_active_chat_id';
 
 const createChatSession = (title: string = 'New Chat'): Chat => ({
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
@@ -132,6 +133,11 @@ export const useAppLogic = () => {
     // Load chat sessions on mount (memory/vault/notes/tasks loaded by useMemoryVault sub-hook)
     useEffect(() => {
         // Load Chats (session-based history)
+        const legacyChatId = localStorage.getItem(LEGACY_ACTIVE_CHAT_STORAGE_KEY);
+        if (legacyChatId && !localStorage.getItem(ACTIVE_CHAT_STORAGE_KEY)) {
+            localStorage.setItem(ACTIVE_CHAT_STORAGE_KEY, legacyChatId);
+        }
+
         electronAPI.invoke('load-chats').then((loadedChats: Chat[]) => {
             const safeChats = Array.isArray(loadedChats) ? loadedChats : [];
             const cleanedChats = safeChats.filter(c => 

@@ -30,7 +30,10 @@ class StonicRemoteApp {
     }
 
     loadSavedToken() {
-        const saved = localStorage.getItem('stonic_token');
+        const saved = localStorage.getItem('cortexa_token') || localStorage.getItem('stonic_token');
+        if (saved && !localStorage.getItem('cortexa_token')) {
+            localStorage.setItem('cortexa_token', saved);
+        }
         if (saved) {
             try {
                 const data = JSON.parse(saved);
@@ -170,7 +173,7 @@ class StonicRemoteApp {
     }
 
     onAuthenticated() {
-        localStorage.setItem('stonic_token', JSON.stringify({
+        localStorage.setItem('cortexa_token', JSON.stringify({
             token: this.token,
             savedAt: Date.now()
         }));
